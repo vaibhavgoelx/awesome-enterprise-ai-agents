@@ -1,0 +1,20 @@
+agent: ar-collections
+
+tools:
+  allow:
+    - erp.list_invoices
+    - erp.get_customer
+    - email.draft
+
+actions:
+  send_reminder:
+    mode: auto
+  send_final_notice:
+    mode: approval
+    approver_role: ar_manager
+  write_off:
+    mode: deny
+
+thresholds:
+  approval_if_amount_over: 10000
+  approver_role: ar_manager
