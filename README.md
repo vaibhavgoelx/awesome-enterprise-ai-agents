@@ -9,7 +9,7 @@ Most agent demos stop at "it works on my laptop." These are built to the bar an 
 - `core/policy.py` and `core/approvals.py`: deny-by-default rules and risk-tiered approval gate.
 - All tests passing.
 
-**Next:** mock ERP for Halcyon Freight over MCP and the AR collections agent.
+**Next:** mock ERP for Fenlo over MCP and the AR collections agent.
 
 ## What every agent ships with
 - **LLM evaluation** — golden test cases and an eval runner, so quality is measured, not claimed

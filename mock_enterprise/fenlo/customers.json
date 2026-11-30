@@ -1,0 +1,112 @@
+[
+  {
+    "customer_id": "CUST-001",
+    "name": "Aravind Textiles",
+    "industry": "Textiles manufacturing",
+    "city": "Coimbatore",
+    "country": "IN",
+    "contact_name": "Meena Raghavan",
+    "contact_email": "ap@aravindtextiles.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-002",
+    "name": "Bluepeak Retail",
+    "industry": "Retail",
+    "city": "Mumbai",
+    "country": "IN",
+    "contact_name": "Rohan Desai",
+    "contact_email": "ap@bluepeak.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-003",
+    "name": "Everest Electronics",
+    "industry": "Consumer electronics",
+    "city": "Pune",
+    "country": "IN",
+    "contact_name": "Sanjana Kulkarni",
+    "contact_email": "finance@everestelectronics.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-004",
+    "name": "Kaveri Logistics",
+    "industry": "Logistics",
+    "city": "Chennai",
+    "country": "IN",
+    "contact_name": "Arjun Natarajan",
+    "contact_email": "payables@kaverilogistics.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-005",
+    "name": "Coastline Pharma",
+    "industry": "Pharmaceuticals",
+    "city": "Hyderabad",
+    "country": "IN",
+    "contact_name": "Priya Menon",
+    "contact_email": "accounts@coastlinepharma.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-006",
+    "name": "Deccan Agro Exports",
+    "industry": "Agricultural exports",
+    "city": "Nagpur",
+    "country": "IN",
+    "contact_name": "Vikram Joshi",
+    "contact_email": "ap@deccanagro.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-007",
+    "name": "Fernhill Foods",
+    "industry": "Packaged foods",
+    "city": "Bengaluru",
+    "country": "IN",
+    "contact_name": "Anita D'Souza",
+    "contact_email": "finance@fernhillfoods.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-008",
+    "name": "Granite Builders",
+    "industry": "Construction",
+    "city": "Ahmedabad",
+    "country": "IN",
+    "contact_name": "Harish Patel",
+    "contact_email": "accounts@granitebuilders.example",
+    "do_not_contact": true,
+    "do_not_contact_reason": "legal"
+  },
+  {
+    "customer_id": "CUST-009",
+    "name": "Indus Ceramics",
+    "industry": "Ceramics manufacturing",
+    "city": "Jaipur",
+    "country": "IN",
+    "contact_name": "Kavita Sharma",
+    "contact_email": "ap@indusceramics.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-010",
+    "name": "Juniper Media",
+    "industry": "Digital media",
+    "city": "Delhi",
+    "country": "IN",
+    "contact_name": "Neha Kapoor",
+    "contact_email": "billing@junipermedia.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  }
+]

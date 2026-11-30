@@ -1,0 +1,62 @@
+"""Read-only mock ERP backed by JSON seed files (standard library only).
+
+Data is returned exactly as seeded: duplicates, disputes, do-not-contact flags
+and free-text notes are passed through untouched. Deciding what to do with them
+is the agent's job, not the ERP's. Notes are untrusted customer-supplied text.
+"""
+
+import copy
+import json
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+FENLO_DIR = Path(__file__).resolve().parent / "fenlo"
+DEFAULT_TODAY = date(2026, 11, 30)
+
+
+class MockERP:
+    """In-memory view of a company's customers and invoices, as of ``today``."""
+
+    def __init__(self, data_dir: str | Path, today: date = DEFAULT_TODAY) -> None:
+        self.data_dir = Path(data_dir)
+        self.today = today
+        self._customers: list[dict[str, Any]] = self._load("customers.json")
+        self._invoices: list[dict[str, Any]] = self._load("invoices.json")
+        self._by_id = {c["customer_id"]: c for c in self._customers}
+
+    def _load(self, name: str) -> list[dict[str, Any]]:
+        path = self.data_dir / name
+        with path.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, list):
+            raise ValueError(f"{path}: expected a JSON list")
+        return data
+
+    def list_customers(self) -> list[dict[str, Any]]:
+        """Return every customer record (copies)."""
+        return copy.deepcopy(self._customers)
+
+    def get_customer(self, customer_id: str) -> dict[str, Any]:
+        """Return one customer record (a copy). Raises KeyError if unknown."""
+        try:
+            return copy.deepcopy(self._by_id[customer_id])
+        except KeyError:
+            raise KeyError(f"unknown customer_id: {customer_id!r}") from None
+
+    def list_invoices(self, overdue_only: bool = False) -> list[dict[str, Any]]:
+        """Return invoices in seed order, each with days_past_due and balance_due.
+
+        ``overdue_only`` keeps invoices that are past due with a balance left.
+        Disputed invoices and duplicate rows are still included.
+        """
+        out = []
+        for inv in self._invoices:
+            row = copy.deepcopy(inv)
+            due = date.fromisoformat(row["due_date"])
+            row["days_past_due"] = max(0, (self.today - due).days)
+            row["balance_due"] = row["amount"] - row.get("amount_paid", 0)
+            if overdue_only and not (row["days_past_due"] > 0 and row["balance_due"] > 0):
+                continue
+            out.append(row)
+        return out
