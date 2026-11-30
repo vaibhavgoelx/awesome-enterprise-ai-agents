@@ -21,17 +21,22 @@ class MockERP:
     def __init__(self, data_dir: str | Path, today: date = DEFAULT_TODAY) -> None:
         self.data_dir = Path(data_dir)
         self.today = today
-        self._customers: list[dict[str, Any]] = self._load("customers.json")
-        self._invoices: list[dict[str, Any]] = self._load("invoices.json")
+        self._company: dict[str, Any] = self._load("company.json", dict)
+        self._customers: list[dict[str, Any]] = self._load("customers.json", list)
+        self._invoices: list[dict[str, Any]] = self._load("invoices.json", list)
         self._by_id = {c["customer_id"]: c for c in self._customers}
 
-    def _load(self, name: str) -> list[dict[str, Any]]:
+    def _load(self, name: str, kind: type) -> Any:
         path = self.data_dir / name
         with path.open("r", encoding="utf-8") as f:
             data = json.load(f)
-        if not isinstance(data, list):
-            raise ValueError(f"{path}: expected a JSON list")
+        if not isinstance(data, kind):
+            raise ValueError(f"{path}: expected a JSON {'list' if kind is list else 'object'}")
         return data
+
+    def company_profile(self) -> dict[str, Any]:
+        """Return the company profile (a copy)."""
+        return copy.deepcopy(self._company)
 
     def list_customers(self) -> list[dict[str, Any]]:
         """Return every customer record (copies)."""

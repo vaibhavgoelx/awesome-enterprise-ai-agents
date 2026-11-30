@@ -73,6 +73,13 @@ def test_every_email_is_example_domain(erp):
     assert all(e.endswith(".example") for e in emails)
 
 
+def test_company_profile(erp):
+    p = erp.company_profile()
+    assert p["name"] == "Fenlo" and p["fictional"] is True
+    assert p["headcount"] == 650
+    assert p["workforce"] == {"employee_countries": 12, "eor_countries": 9, "contractors": 120}
+
+
 def test_unknown_customer_raises(erp):
     with pytest.raises(KeyError, match="CUST-999"):
         erp.get_customer("CUST-999")

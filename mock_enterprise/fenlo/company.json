@@ -1,0 +1,17 @@
+{
+  "name": "Fenlo",
+  "fictional": true,
+  "description": "B2B SaaS customer-analytics platform",
+  "industry": "B2B SaaS",
+  "headcount": 650,
+  "headquarters": "Bengaluru, India",
+  "offices": ["Bengaluru", "San Francisco", "London"],
+  "enterprise_clients": 400,
+  "contract_model": "annual",
+  "reporting_currency": "INR",
+  "workforce": {
+    "employee_countries": 12,
+    "eor_countries": 9,
+    "contractors": 120
+  }
+}

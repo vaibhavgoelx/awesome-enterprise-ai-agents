@@ -7,9 +7,20 @@ Most agent demos stop at "it works on my laptop." These are built to the bar an 
 ## Status
 - `core/audit.py`: hash-chained audit log.
 - `core/policy.py` and `core/approvals.py`: deny-by-default rules and risk-tiered approval gate.
+- `mock_enterprise/`: Fenlo, a fictional 650-person SaaS company, with a mock ERP (10 deliberately messy collections cases) exposed as a read-only MCP server.
 - All tests passing.
 
-**Next:** mock ERP for Fenlo over MCP and the AR collections agent.
+**Next:** the AR collections agent.
+
+## Try it
+```bash
+# Run the tests
+uv run pytest
+
+# Connect Claude Code to Fenlo's ERP (run from the repo root)
+claude mcp add fenlo-erp -- uv run python -m mock_enterprise.erp_server
+```
+Then ask Claude Code: *"Which Fenlo invoices are overdue, and which customers must not be contacted?"*
 
 ## What every agent ships with
 - **LLM evaluation** — golden test cases and an eval runner, so quality is measured, not claimed
