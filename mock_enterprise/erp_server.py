@@ -23,7 +23,7 @@ READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False,
 def create_server(erp: MockERP | None = None) -> MCPServer:
     erp = erp or MockERP(FENLO_DIR)
     server = MCPServer("fenlo-erp", instructions="Read-only mock ERP for Fenlo, a fictional "
-                       "company. Amounts are in INR." + UNTRUSTED)
+                       "company. Amounts are in USD." + UNTRUSTED)
 
     @server.tool(annotations=READ_ONLY, description=(
         "List Fenlo invoices with days_past_due and balance_due. With overdue_only=true, "
