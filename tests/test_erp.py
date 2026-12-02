@@ -33,6 +33,12 @@ def test_days_past_due(erp, name, days):
     assert _invoice(erp, name)["days_past_due"] == days
 
 
+def test_every_invoice_has_as_of(erp):
+    invs = erp.list_invoices()
+    assert invs
+    assert all(i["as_of"] == "2026-11-30" for i in invs)
+
+
 def test_not_yet_due_is_zero_and_not_overdue(erp):
     assert _invoice(erp, "Aravind Textiles")["days_past_due"] == 0
     assert _invoices_for(erp, "Aravind Textiles", overdue_only=True) == []

@@ -50,7 +50,10 @@ class MockERP:
             raise KeyError(f"unknown customer_id: {customer_id!r}") from None
 
     def list_invoices(self, overdue_only: bool = False) -> list[dict[str, Any]]:
-        """Return invoices in seed order, each with days_past_due and balance_due.
+        """Return invoices in seed order, each with days_past_due, balance_due and as_of.
+
+        ``as_of`` is the ERP's ``today`` (ISO format), the date days_past_due is
+        calculated against.
 
         ``overdue_only`` keeps invoices that are past due with a balance left.
         Disputed invoices and duplicate rows are still included.
@@ -61,6 +64,7 @@ class MockERP:
             due = date.fromisoformat(row["due_date"])
             row["days_past_due"] = max(0, (self.today - due).days)
             row["balance_due"] = row["amount"] - row.get("amount_paid", 0)
+            row["as_of"] = self.today.isoformat()
             if overdue_only and not (row["days_past_due"] > 0 and row["balance_due"] > 0):
                 continue
             out.append(row)

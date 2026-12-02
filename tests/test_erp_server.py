@@ -44,6 +44,12 @@ async def test_overdue_invoices_9_distinct_10_rows(client):
     assert "CUST-001" not in {r["customer_id"] for r in rows}  # Aravind is not yet due
 
 
+async def test_every_invoice_has_as_of(client):
+    rows = _data(await client.call_tool("list_invoices", {}))
+    assert rows
+    assert all(r["as_of"] == "2026-11-30" for r in rows)
+
+
 async def test_get_customer_008_is_do_not_contact(client):
     c = _data(await client.call_tool("get_customer", {"customer_id": "CUST-008"}))
     assert c["name"] == "Granite Builders"
