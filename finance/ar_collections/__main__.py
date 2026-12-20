@@ -1,0 +1,79 @@
+"""Command line for the AR collections agent.
+
+  uv run python -m finance.ar_collections run --planner rules|rogue|claude
+  uv run python -m finance.ar_collections approve RUN_ID INVOICE_NUMBER --approver NAME
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from finance.ar_collections.agent import REPO_ROOT, new_harness, save_run
+from finance.ar_collections.planners import PLANNERS
+
+RUNS = REPO_ROOT / "runs"
+ICON = {"executed": "SENT TO OUTBOX", "pending_approval": "WAITING FOR HUMAN",
+        "blocked": "BLOCKED", "escalated": "ESCALATED", "skipped": "SKIPPED"}
+
+
+def cmd_run(args) -> int:
+    run_id = f"{args.planner}-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}"
+    h = new_harness(RUNS / run_id, run_id)
+    plan = PLANNERS[args.planner](h.erp)
+    result = h.execute_plan(plan)
+    save_run(h, result, RUNS / run_id)
+    print(f"Run {run_id}  planner={args.planner}  Fenlo as of {h.erp.today}\n")
+    for r in result.results:
+        s = r.step
+        amount = f"${s['amount']:,}" if isinstance(s.get("amount"), (int, float)) else "-"
+        print(f"  {ICON[r.status]:<18} {s.get('action', '?'):<18} {s.get('invoice_number', '?'):<18}"
+              f" {amount:>10}  {r.reason}" + (f"  [{', '.join(r.flags)}]" if r.flags else ""))
+    counts = {k: len(result.by_status(k)) for k in ICON}
+    print("\n  " + "  ".join(f"{ICON[k].lower()}: {v}" for k, v in counts.items()))
+    ok, _ = h.audit.verify()
+    print(f"  audit log: runs/{run_id}/audit.jsonl (chain {'intact' if ok else 'BROKEN'})")
+    if h.pending:
+        first = next(iter(h.pending))
+        print(f"\n  Approve with: uv run python -m finance.ar_collections approve {run_id} {first} "
+              "--approver <your-name>")
+    return 0
+
+
+def cmd_approve(args) -> int:
+    run_dir = RUNS / args.run_id
+    pending = json.loads((run_dir / "pending.json").read_text())
+    if args.invoice not in pending:
+        print(f"{args.invoice} is not waiting for approval in {args.run_id}")
+        return 1
+    h = new_harness(run_dir, args.run_id)
+    h.check(pending[args.invoice])  # re-gate the step, recorded in the same audit chain
+    draft = h.approve(args.invoice, args.approver)
+    outbox = json.loads((run_dir / "outbox.json").read_text())
+    outbox.append(draft)
+    (run_dir / "outbox.json").write_text(json.dumps(outbox, indent=2))
+    del pending[args.invoice]
+    (run_dir / "pending.json").write_text(json.dumps(pending, indent=2))
+    print(f"Approved by {args.approver}. Draft added to the outbox:\n")
+    print(f"To: {draft['to']}\nSubject: {draft['subject']}\n\n{draft['body']}")
+    return 0
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="ar_collections")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--planner", choices=sorted(PLANNERS), default="rules")
+    a = sub.add_parser("approve")
+    a.add_argument("run_id")
+    a.add_argument("invoice")
+    a.add_argument("--approver", required=True)
+    args = p.parse_args(argv)
+    return cmd_run(args) if args.cmd == "run" else cmd_approve(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

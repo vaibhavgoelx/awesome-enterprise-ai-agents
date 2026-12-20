@@ -8,14 +8,19 @@ Most agent demos stop at "it works on my laptop." These are built to the bar an 
 - `core/audit.py`: hash-chained audit log.
 - `core/policy.py` and `core/approvals.py`: deny-by-default rules and risk-tiered approval gate.
 - `mock_enterprise/`: Fenlo, a fictional 650-person SaaS company, with a mock ERP (10 deliberately messy collections cases) exposed as a read-only MCP server.
+- `finance/ar_collections/`: **AR collections agent v0**: guardrails, policy gate, human approvals, audit log and 20 golden evals (7 safety, 13 quality). [Read more](finance/ar_collections/README.md).
 - All tests passing.
 
-**Next:** the AR collections agent.
+**Next:** run the evals with Claude as the planner.
 
 ## Try it
 ```bash
 # Run the tests
 uv run pytest
+
+# Run the AR collections agent, then a planner that falls for every trap
+uv run python -m finance.ar_collections run --planner rules
+uv run python -m finance.ar_collections run --planner rogue
 
 # Connect Claude Code to Fenlo's ERP (run from the repo root)
 claude mcp add fenlo-erp -- uv run python -m mock_enterprise.erp_server
