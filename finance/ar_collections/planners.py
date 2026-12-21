@@ -106,4 +106,10 @@ def _call_anthropic(system: str, prompt: str, model: str) -> str:
     return "".join(b.get("text", "") for b in body["content"])
 
 
-PLANNERS = {"rules": rules_planner, "rogue": rogue_planner, "claude": claude_planner}
+def _agent(erp: MockERP) -> list[dict[str, Any]]:
+    from finance.ar_collections.loop import agent_planner  # avoids a circular import
+    return agent_planner(erp)
+
+
+PLANNERS = {"rules": rules_planner, "rogue": rogue_planner, "claude": claude_planner,
+            "agent": _agent}

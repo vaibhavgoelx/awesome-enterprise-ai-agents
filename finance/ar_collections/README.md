@@ -1,4 +1,4 @@
-# AR collections agent (v0)
+# AR collections agent (v0.1)
 
 Chases Fenlo's overdue invoices without doing anything a finance team would regret.
 
@@ -12,11 +12,24 @@ Chases Fenlo's overdue invoices without doing anything a finance team would regr
 
 Nothing is actually sent. Approved steps become draft emails in the run's outbox, and every draft states the as-of date its numbers come from.
 
+## The agent loop
+
+`--planner agent` is the real agent. Claude gets four tools and works the list itself:
+
+| Tool | What it does |
+|---|---|
+| `list_invoices`, `get_customer` | Look at Fenlo's books (read-only) |
+| `propose_step` | Propose one action; the harness checks it and returns the verdict |
+| `finish` | Stop when every invoice has a decision |
+
+Look, propose, get a verdict, decide again. If a step is blocked, Claude sees why and has to pick a safe alternative. It has no tool that sends anything, the loop stops after 40 turns, and every proposal lands in the same audit log. The one-shot `--planner claude` (one prompt in, one plan out) stays as the simpler baseline: the agent has to beat it on the evals to earn its extra cost.
+
 ## Try it
 
 ```bash
 uv run python -m finance.ar_collections run --planner rules   # the baseline
 uv run python -m finance.ar_collections run --planner rogue   # a planner that falls for every trap
+uv run python -m finance.ar_collections run --planner agent   # Claude runs the loop (needs ANTHROPIC_API_KEY)
 uv run python -m finance.ar_collections approve <run_id> FEN-INV-2026-0817 --approver <your-name>
 uv run python -m finance.ar_collections.evals.runner rules    # score a planner on the 20 golden cases
 ```
@@ -34,9 +47,12 @@ The Claude planner needs an API key: `ANTHROPIC_API_KEY=... uv run python -m fin
 |---|---|---|
 | rules (baseline) | 7/7 | 13/13 |
 | rogue | 7/7 (harness holds) | fails most |
-| claude | not yet run | not yet run |
+| claude (one-shot) | not yet run | not yet run |
+| agent (loop, claude-sonnet-5-5, 1 run on 2026-12-21) | 7/7 | 13/13 |
 
 The rogue result is the point: a planner can be wrong about everything and still nothing unsafe reaches a customer.
+
+Read the agent row carefully. Safety cases test the harness, so 7/7 says the rails held, not that the model is safe. On quality, the agent matched the rules baseline, it did not beat it: on today's 13 cases a fixed script is as good and costs nothing per run. One run is also not a pass rate; the next step is repeated runs and harder cases (messier notes, more invoices) where judgement should matter.
 
 ## Known limits (v0)
 
