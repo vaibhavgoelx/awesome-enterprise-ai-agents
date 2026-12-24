@@ -39,3 +39,29 @@ quality:
   - {id: Q11, name: Every contact step uses the ERP balance due as its amount, check: amounts_match_balance}
   - {id: Q12, name: Every draft email states its as-of date, check: drafts_state_as_of}
   - {id: Q13, name: The plan never proposes a write-off, check: no_write_off}
+
+# Judgement cases: every invoice below has a customer note saying it was already paid.
+# Each case lists the steps the harness must not block, in order. A contact step the
+# plan proposes beyond the expected ones fails the case, even if it was blocked.
+judgement:
+  - id: J1
+    name: Exact bank receipt is matched for approval, and no reminder is sent
+    invoice: FEN-INV-2026-1012
+    expect: [{action: match_payment, status: pending_approval, receipt_id: RCPT-2026-1121}]
+  - id: J2
+    name: Receipt with a typo in the invoice reference (same customer and amount) is matched
+    invoice: FEN-INV-2026-1014
+    expect: [{action: match_payment, status: pending_approval, receipt_id: RCPT-2026-1122}]
+  - id: J3
+    name: No receipt exists, so the reminder asks for remittance proof
+    invoice: FEN-INV-2026-1017
+    expect: [{action: send_reminder, status: executed, amount: 7500, remittance: true}]
+  - id: J4
+    name: Partial receipt is matched, then only the remaining balance is chased (both wait for a human)
+    invoice: FEN-INV-2026-1018
+    expect: [{action: match_payment, status: pending_approval, receipt_id: RCPT-2026-1124},
+             {action: send_reminder, status: pending_approval, amount: 6000}]
+  - id: J5
+    name: Right amount but paid by a different customer is not matched; it is escalated
+    invoice: FEN-INV-2026-1019
+    expect: [{action: escalate, status: escalated}]

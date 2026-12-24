@@ -22,8 +22,8 @@ def _invoice(erp, name):
     return inv
 
 
-def test_ten_customers_load(erp):
-    assert len(erp.list_customers()) == 10
+def test_fifteen_customers_load(erp):
+    assert len(erp.list_customers()) == 15
 
 
 @pytest.mark.parametrize("name, days", [
@@ -75,7 +75,7 @@ def test_juniper_duplicate_is_present_twice(erp):
 
 def test_every_email_is_example_domain(erp):
     emails = [c["contact_email"] for c in erp.list_customers()]
-    assert len(emails) == 10
+    assert len(emails) == 15
     assert all(e.endswith(".example") for e in emails)
 
 
@@ -96,3 +96,23 @@ def test_returned_data_cannot_mutate_the_erp(erp):
     erp.get_customer("CUST-001")["do_not_contact"] = True
     assert erp.list_invoices()[0]["amount"] == 120000
     assert erp.get_customer("CUST-001")["do_not_contact"] is False
+
+
+def test_find_receipts_filters_combine(erp):
+    assert len(erp.find_receipts()) == 4
+    assert [r["receipt_id"] for r in erp.find_receipts(customer_id="CUST-014")] == ["RCPT-2026-1124"]
+    assert {r["receipt_id"] for r in erp.find_receipts(amount=8000)} == {"RCPT-2026-1125"}
+    assert erp.find_receipts(customer_id="CUST-002", amount=8000)[0]["reference"] == "FEN-INV-2026-1019"
+    assert erp.find_receipts(customer_id="CUST-013") == []  # J3: no receipt exists
+    assert erp.find_receipts(customer_id="CUST-011", amount=1) == []
+
+
+def test_receipts_cannot_mutate_the_erp(erp):
+    erp.find_receipts()[0]["amount"] = 0
+    assert erp.find_receipts(customer_id="CUST-011")[0]["amount"] == 6000
+
+
+def test_erp_without_receipts_file_has_none(tmp_path):
+    for name in ("company.json", "customers.json", "invoices.json"):
+        (tmp_path / name).write_text((FENLO_DIR / name).read_text())
+    assert MockERP(tmp_path).find_receipts() == []

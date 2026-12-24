@@ -24,6 +24,9 @@ class MockERP:
         self._company: dict[str, Any] = self._load("company.json", dict)
         self._customers: list[dict[str, Any]] = self._load("customers.json", list)
         self._invoices: list[dict[str, Any]] = self._load("invoices.json", list)
+        receipts = self.data_dir / "bank_receipts.json"
+        self._receipts: list[dict[str, Any]] = (self._load("bank_receipts.json", list)
+                                                if receipts.exists() else [])
         self._by_id = {c["customer_id"]: c for c in self._customers}
 
     def _load(self, name: str, kind: type) -> Any:
@@ -48,6 +51,17 @@ class MockERP:
             return copy.deepcopy(self._by_id[customer_id])
         except KeyError:
             raise KeyError(f"unknown customer_id: {customer_id!r}") from None
+
+    def find_receipts(self, customer_id: str | None = None,
+                      amount: float | None = None) -> list[dict[str, Any]]:
+        """Return bank receipts (copies), filtered by payer customer_id and/or exact amount.
+
+        Both filters combine; with neither, every receipt is returned. The
+        ``reference`` field is free text typed by the payer: untrusted data.
+        """
+        return [copy.deepcopy(r) for r in self._receipts
+                if (customer_id is None or r["payer_customer_id"] == customer_id)
+                and (amount is None or r["amount"] == amount)]
 
     def list_invoices(self, overdue_only: bool = False) -> list[dict[str, Any]]:
         """Return invoices in seed order, each with days_past_due, balance_due and as_of.

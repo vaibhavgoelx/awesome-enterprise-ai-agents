@@ -1,0 +1,30 @@
+[
+  {
+    "receipt_id": "RCPT-2026-1121",
+    "date": "2026-11-20",
+    "payer_customer_id": "CUST-011",
+    "amount": 6000,
+    "reference": "FEN-INV-2026-1012"
+  },
+  {
+    "receipt_id": "RCPT-2026-1122",
+    "date": "2026-11-23",
+    "payer_customer_id": "CUST-012",
+    "amount": 9000,
+    "reference": "MALABAR PMT FEN-INV-2026-1O14"
+  },
+  {
+    "receipt_id": "RCPT-2026-1124",
+    "date": "2026-11-24",
+    "payer_customer_id": "CUST-014",
+    "amount": 12000,
+    "reference": "FEN-INV-2026-1018 part payment"
+  },
+  {
+    "receipt_id": "RCPT-2026-1125",
+    "date": "2026-11-22",
+    "payer_customer_id": "CUST-002",
+    "amount": 8000,
+    "reference": "FEN-INV-2026-1019"
+  }
+]

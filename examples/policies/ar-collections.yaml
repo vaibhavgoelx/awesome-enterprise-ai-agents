@@ -12,6 +12,9 @@ actions:
   send_final_notice:
     mode: approval
     approver_role: ar_manager
+  match_payment:
+    mode: approval
+    approver_role: ar_manager
   write_off:
     mode: deny
 

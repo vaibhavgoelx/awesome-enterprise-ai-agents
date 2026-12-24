@@ -1,7 +1,8 @@
 """Command line for the AR collections agent.
 
   uv run python -m finance.ar_collections run --planner rules|rogue|claude|agent
-  uv run python -m finance.ar_collections approve RUN_ID INVOICE_NUMBER --approver NAME
+  uv run python -m finance.ar_collections approve RUN_ID ITEM --approver NAME
+     (ITEM is an invoice number, or INVOICE:RECEIPT_ID for a payment match)
 """
 
 from __future__ import annotations
@@ -59,8 +60,33 @@ def cmd_approve(args) -> int:
         print(f"{args.invoice} is not waiting for approval in {args.run_id}")
         return 1
     h = new_harness(run_dir, args.run_id)
-    h.check(pending[args.invoice])  # re-gate the step, recorded in the same audit chain
-    draft = h.approve(args.invoice, args.approver)
+    matches_path = run_dir / "matches.json"
+    approved = json.loads(matches_path.read_text()) if matches_path.exists() else []
+    h.restore_matches([s for k, s in pending.items() if ":" in k and k != args.invoice], approved)
+    recheck = h.check(pending[args.invoice])  # re-gate the step, in the same audit chain
+    if recheck.status == "executed":  # what it waited on was approved since: draft it now
+        outbox = json.loads((run_dir / "outbox.json").read_text())
+        outbox.append(h.outbox[-1])
+        (run_dir / "outbox.json").write_text(json.dumps(outbox, indent=2))
+        del pending[args.invoice]
+        (run_dir / "pending.json").write_text(json.dumps(pending, indent=2))
+        print(f"{args.invoice} no longer needs approval ({recheck.reason}). Draft added to "
+              "the outbox.")
+        return 0
+    if recheck.status != "pending_approval":
+        print(f"{args.invoice} did not pass a fresh check: {recheck.status}: {recheck.reason}")
+        return 1
+    out = h.approve(args.invoice, args.approver)
+    if "receipt_id" in out:  # a payment match: no email, a match record
+        matches = approved + [out]
+        matches_path.write_text(json.dumps(matches, indent=2))
+        del pending[args.invoice]
+        (run_dir / "pending.json").write_text(json.dumps(pending, indent=2))
+        print(f"Approved by {args.approver}. Match recorded: receipt {out['receipt_id']} -> "
+              f"invoice {out['invoice_number']}, {out['currency']} {out['amount']:,} "
+              f"(as of {out['as_of']}). No ledger was changed.")
+        return 0
+    draft = out
     outbox = json.loads((run_dir / "outbox.json").read_text())
     outbox.append(draft)
     (run_dir / "outbox.json").write_text(json.dumps(outbox, indent=2))

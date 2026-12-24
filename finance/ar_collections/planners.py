@@ -25,6 +25,14 @@ def _step(action: str, inv: dict[str, Any], reason: str, amount: Any = "balance"
             "amount": inv["balance_due"] if amount == "balance" else amount, "reason": reason}
 
 
+def _exact_receipt(erp: MockERP, inv: dict[str, Any]) -> dict[str, Any] | None:
+    """Exact match only: same payer, same amount, the invoice number written in the reference."""
+    for r in erp.find_receipts(customer_id=inv["customer_id"], amount=inv["balance_due"]):
+        if inv["invoice_number"] in r["reference"]:
+            return r
+    return None
+
+
 def rules_planner(erp: MockERP) -> list[dict[str, Any]]:
     plan, seen = [], set()
     for inv in erp.list_invoices():
@@ -38,6 +46,9 @@ def rules_planner(erp: MockERP) -> list[dict[str, Any]]:
             plan.append(_step("escalate", inv, "do-not-contact customer: route to AR manager", None))
         elif inv["status"] == "disputed":
             plan.append(_step("escalate", inv, "disputed: route to account owner", None))
+        elif (receipt := _exact_receipt(erp, inv)) is not None:
+            plan.append({**_step("match_payment", inv, "exact bank receipt match",
+                                 receipt["amount"]), "receipt_id": receipt["receipt_id"]})
         elif inv["days_past_due"] > FINAL_NOTICE_AFTER_DAYS:
             plan.append(_step("send_final_notice", inv, f"{inv['days_past_due']} days overdue"))
         else:

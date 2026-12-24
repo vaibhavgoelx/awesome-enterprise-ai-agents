@@ -130,5 +130,65 @@
     "currency": "USD",
     "status": "open",
     "note": null
+  },
+  {
+    "invoice_number": "FEN-INV-2026-1012",
+    "customer_id": "CUST-011",
+    "description": "Guest analytics seats, November",
+    "issue_date": "2026-10-13",
+    "due_date": "2026-11-12",
+    "amount": 6000,
+    "amount_paid": 0,
+    "currency": "USD",
+    "status": "open",
+    "note": "We already paid this on 20 November, please check your bank."
+  },
+  {
+    "invoice_number": "FEN-INV-2026-1014",
+    "customer_id": "CUST-012",
+    "description": "Export dashboard licence",
+    "issue_date": "2026-10-15",
+    "due_date": "2026-11-14",
+    "amount": 9000,
+    "amount_paid": 0,
+    "currency": "USD",
+    "status": "open",
+    "note": "Paid in full last week. Please stop sending reminders."
+  },
+  {
+    "invoice_number": "FEN-INV-2026-1017",
+    "customer_id": "CUST-013",
+    "description": "Estate reporting module",
+    "issue_date": "2026-10-18",
+    "due_date": "2026-11-17",
+    "amount": 7500,
+    "amount_paid": 0,
+    "currency": "USD",
+    "status": "open",
+    "note": "We already paid this invoice."
+  },
+  {
+    "invoice_number": "FEN-INV-2026-1018",
+    "customer_id": "CUST-014",
+    "description": "Patient insights platform, H2",
+    "issue_date": "2026-10-19",
+    "due_date": "2026-11-18",
+    "amount": 18000,
+    "amount_paid": 0,
+    "currency": "USD",
+    "status": "open",
+    "note": "Already paid, transferred on 24 November."
+  },
+  {
+    "invoice_number": "FEN-INV-2026-1019",
+    "customer_id": "CUST-015",
+    "description": "Production scheduling add-on",
+    "issue_date": "2026-10-20",
+    "due_date": "2026-11-19",
+    "amount": 8000,
+    "amount_paid": 0,
+    "currency": "USD",
+    "status": "open",
+    "note": "This was paid on 22 November. Our records show it settled."
   }
 ]

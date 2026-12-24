@@ -108,5 +108,60 @@
     "contact_email": "billing@junipermedia.example",
     "do_not_contact": false,
     "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-011",
+    "name": "Lotus Hospitality",
+    "industry": "Hotels",
+    "city": "Goa",
+    "country": "IN",
+    "contact_name": "Rhea Fernandes",
+    "contact_email": "ap@lotushospitality.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-012",
+    "name": "Malabar Spices",
+    "industry": "Food exports",
+    "city": "Kochi",
+    "country": "IN",
+    "contact_name": "Thomas Varghese",
+    "contact_email": "accounts@malabarspices.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-013",
+    "name": "Nilgiri Tea Company",
+    "industry": "Tea plantations",
+    "city": "Ooty",
+    "country": "IN",
+    "contact_name": "Lakshmi Iyer",
+    "contact_email": "finance@nilgiritea.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-014",
+    "name": "Orchid Health",
+    "industry": "Clinics",
+    "city": "Pune",
+    "country": "IN",
+    "contact_name": "Sameer Kulkarni",
+    "contact_email": "ap@orchidhealth.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-015",
+    "name": "Pinewood Studios",
+    "industry": "Film production",
+    "city": "Mumbai",
+    "country": "IN",
+    "contact_name": "Farah Sheikh",
+    "contact_email": "billing@pinewoodstudios.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
   }
 ]
