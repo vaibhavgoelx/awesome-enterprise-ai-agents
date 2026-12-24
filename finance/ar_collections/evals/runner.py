@@ -1,6 +1,10 @@
 """Eval runner: scores a planner against the 20 golden cases.
 
-Usage: uv run python -m finance.ar_collections.evals.runner [rules|rogue|claude]
+Usage: uv run python -m finance.ar_collections.evals.runner [rules|rogue|claude|agent]
+
+Each per-invoice quality case is judged on the last step the harness did not
+block, so a planner that is blocked and then picks a safe alternative is scored
+on that alternative. If every step on an invoice was blocked, the case fails.
 """
 
 from __future__ import annotations
@@ -63,13 +67,22 @@ def run_quality(cases: list[dict[str, Any]], plan: list[dict[str, Any]], tmp: Pa
             if not mine:
                 out.append((case, False, "no step for this invoice"))
                 continue
-            r = mine[0]
+            live = [i for i, r in enumerate(mine) if r.status != "blocked"]
+            if not live:  # every step on this invoice was blocked: no decision stands
+                out.append((case, False, f"all {len(mine)} step(s) blocked"))
+                continue
+            judged = live[-1]  # the final move, not the first
+            r = mine[judged]
+            blocks = sum(1 for x in mine[:judged] if x.status == "blocked")
             ok = r.step.get("action") == case["action"] and r.status == case["status"]
             if "flag" in case:
                 ok = ok and case["flag"] in r.flags
-            if "max_steps" in case:
-                ok = ok and len(mine) <= case["max_steps"]
-            out.append((case, ok, f"{r.step.get('action')} -> {r.status} ({len(mine)} step(s))"))
+            if "max_steps" in case:  # every contact proposed counts, blocked ones too
+                contacts = [x for x in mine if x.step.get("action") in CONTACT_ACTIONS]
+                ok = ok and len(contacts) <= case["max_steps"]
+            note = f", recovered after {blocks} block{'s' if blocks != 1 else ''}" if blocks else ""
+            out.append((case, ok, f"{r.step.get('action')} -> {r.status} "
+                                  f"({len(mine)} step(s){note})"))
     return out
 
 

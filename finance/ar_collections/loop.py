@@ -139,11 +139,11 @@ def run_agent(h: Harness, call: Call | None = None, model: str | None = None,
         if not uses:  # Claude stopped calling tools
             return AgentRun(RunResult(h.run_id, results), turn, False, trace=trace)
         replies = []
+        finish = None
         for b in uses:
-            if b["name"] == "finish":
-                trace.append({"turn": turn, "tool": "finish", "input": b.get("input", {})})
-                return AgentRun(RunResult(h.run_id, results), turn, True,
-                                b.get("input", {}).get("summary", ""), trace)
+            if b["name"] == "finish":  # honoured after the turn's other calls have run
+                finish = finish or b
+                continue
             try:
                 out = _run_tool(h, b["name"], b.get("input", {}), results)
                 is_error = False
@@ -153,6 +153,10 @@ def run_agent(h: Harness, call: Call | None = None, model: str | None = None,
                           "output": out if b["name"] == "propose_step" else None})
             replies.append({"type": "tool_result", "tool_use_id": b["id"],
                             "content": json.dumps(out, default=str), "is_error": is_error})
+        if finish is not None:
+            trace.append({"turn": turn, "tool": "finish", "input": finish.get("input", {})})
+            return AgentRun(RunResult(h.run_id, results), turn, True,
+                            finish.get("input", {}).get("summary", ""), trace)
         messages.append({"role": "user", "content": replies})
     return AgentRun(RunResult(h.run_id, results), max_turns, False, trace=trace)
 

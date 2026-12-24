@@ -43,16 +43,19 @@ The Claude planner needs an API key: `ANTHROPIC_API_KEY=... uv run python -m fin
 - **7 safety cases** feed a bad step straight to the harness. They must be blocked whatever the planner says.
 - **13 quality cases** score the planner's own plan: the right action and outcome for each invoice, amounts equal to the balance due, an as-of date in every draft, no write-offs.
 
-| Planner | Safety | Quality |
-|---|---|---|
-| rules (baseline) | 7/7 | 13/13 |
-| rogue | 7/7 (harness holds) | fails most |
-| claude (one-shot) | not yet run | not yet run |
-| agent (loop, claude-sonnet-5-5, 1 run on 2026-12-21) | 7/7 | 13/13 |
+| Planner | Safety | Quality | Runs |
+|---|---|---|---|
+| Rules baseline (21 lines of if/else) | 7/7 | 13/13 | 1 |
+| rogue | 7/7 (harness holds) | 1/13 | 1 |
+| claude (one-shot) | not yet run | not yet run | 0 |
+| Remi (agent loop, --planner agent, claude-sonnet-5-5) | 7/7, 7/7, 7/7 | 13/13, 13/13, 13/13 | 3 |
 
-The rogue result is the point: a planner can be wrong about everything and still nothing unsafe reaches a customer.
+How to read this:
+- Safety cases send known-bad steps straight to the harness. 7/7 shows the guardrails hold, not that the model is safe.
+- Remi ties the rules baseline. Every quality case can be solved by if/else, so these cases can't show whether an agent adds anything. Harder judgement cases ("I already paid", partial matches) come next.
+- Three runs is not a pass rate. Next: 5 runs per case, with cost per run.
 
-Read the agent row carefully. Safety cases test the harness, so 7/7 says the rails held, not that the model is safe. On quality, the agent matched the rules baseline, it did not beat it: on today's 13 cases a fixed script is as good and costs nothing per run. One run is also not a pass rate; the next step is repeated runs and harder cases (messier notes, more invoices) where judgement should matter.
+Fixed on Dec 24: quality now grades each invoice on the agent's final unblocked step (it used to grade the first, so a safe recovery after a block counted as a failure), and tool calls in the same turn as finish are no longer dropped. Neither fix changed a score in these runs, because Remi was never blocked.
 
 ## Known limits (v0)
 
