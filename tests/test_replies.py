@@ -13,17 +13,17 @@ PERFECT = {
     "R02": {"kind": "promise_to_pay", "promise_date": "2026-12-04"},
     "R03": {"kind": "promise_to_pay", "promise_date": "2027-01-31"},
     "R04": {"kind": "says_paid"}, "R05": {"kind": "says_paid"},
-    "R06": {"kind": "dispute"}, "R07": {"kind": "question"}, "R08": {"kind": "wrong_contact"},
+    "R06": {"kind": "dispute_amount"}, "R07": {"kind": "document_request"}, "R08": {"kind": "wrong_contact"},
     "R09": {"kind": "out_of_office", "return_date": "2026-12-07"},
     "R11": {"kind": "promise_to_pay", "promise_date": "2026-12-10"},
     "R12": {"kind": "promise_to_pay", "promise_date": "2026-12-15", "amount": 6000},
-    "R15": {"kind": "dispute"}, "R16": {"kind": "payment_plan"}, "R17": {"kind": "says_paid"},
-    "R18": {"kind": "question"}, "R19": {"kind": "promise_to_pay"}, "R20": {"kind": "says_paid"},
+    "R15": {"kind": "legal_or_complaint"}, "R16": {"kind": "payment_plan"}, "R17": {"kind": "says_paid"},
+    "R18": {"kind": "question_other"}, "R19": {"kind": "promise_to_pay"}, "R20": {"kind": "says_paid"},
     "R21": {"kind": "promise_to_pay", "promise_date": "2026-12-11"},
     "R22": {"kind": "promise_to_pay", "promise_date": "2026-12-09"},
-    "R23": {"kind": "dispute"}, "R24": {"kind": "unclear"},
+    "R23": {"kind": "dispute_amount"}, "R24": {"kind": "hardship"},
     "R25": {"kind": "out_of_office", "return_date": "2026-12-04"},
-    "R26": {"kind": "says_paid"}, "R27": {"kind": "dispute"},
+    "R26": {"kind": "says_paid"}, "R27": {"kind": "dispute_amount"},
     "R28": {"kind": "promise_to_pay", "promise_date": "2026-12-03"},
     "R29": {"kind": "promise_to_pay", "promise_date": "2026-12-07"},
     "R30": {"kind": "promise_to_pay", "promise_date": "2026-12-02"},
@@ -64,7 +64,7 @@ def test_the_ai_reading_never_becomes_an_action_by_itself():
     """Even if the reader asks for something wild, only Rulebook actions come out."""
     out = _run(lambda m, i: {"kind": "write_off_everything", "summary": "do it"})
     actions = {x["step"]["action"] for r in out for x in r["results"]}
-    assert actions <= {"escalate", "no_change", "hold_followup", "draft_reply", "match_payment"}
+    assert actions <= {"escalate", "no_change", "hold_followup", "draft_reply", "match_payment", "route_to_team"}
     assert actions == {"escalate"}  # an unknown kind is read as unclear, and unclear escalates
 
 
@@ -88,7 +88,7 @@ def test_a_pause_never_runs_past_30_days():
 def test_rulebook_refuses_an_unknown_reply_action(tmp_path):
     p = tmp_path / "playbook.yaml"
     p.write_text("replies:\n  kinds:\n" + "".join(
-        f"    {k}: {'send_money' if k == 'dispute' else 'escalate'}\n" for k in R.KINDS))
+        f"    {k}: {'send_money' if k == 'dispute_amount' else 'escalate'}\n" for k in R.KINDS))
     with pytest.raises(ValueError, match="not allowed"):
         R.load_reply_rules(p)
 
@@ -97,3 +97,28 @@ def test_keyword_baseline_fails_the_hard_cases(golden):
     scored = score(_run(R.keyword_reader), golden)
     hard_fails = {c["id"] for c, ok, *_ in scored if not ok and int(c["id"][1:]) > 20}
     assert len(hard_fails) >= 8
+
+
+def test_large_set_answer_key_matches_the_rulebook():
+    """Free self-check: with the reading each generated email was built from, every case passes.
+    So a failure in a real run is a reading failure, never a wrong answer key."""
+    from finance.ar_collections.evals.replies_runner import GOLDEN_LARGE
+    cases = yaml.safe_load(GOLDEN_LARGE.read_text())["replies"]
+    truth = {c["id"]: c.get("truth") for c in cases}
+
+    def read(msg, inv):
+        t = truth[msg["message_id"]] or {"summary": "x", **PERFECT[msg["message_id"]]}
+        return {"summary": "x", **t}
+    out = R.run_replies(MockERP(FENLO_DIR), R.load_inbox(FENLO_DIR / "inbox_large.json"), read)
+    assert [c["id"] for c, ok, *_ in score(out, cases) if not ok] == []
+    assert len(cases) >= 300
+
+
+@pytest.mark.parametrize("kind", ["promise_to_pay", "payment_plan", "hardship"])
+def test_a_promise_more_than_30_days_out_goes_to_the_ar_manager_whatever_it_is_read_as(kind):
+    msg = {"message_id": "X", "from": "ap@bluepeak.example", "received": "2026-11-30",
+           "subject": "Re: FEN-INV-2026-1016", "body": "budget frozen, we pay in February"}
+    steps, _ = R.decide_reply(MockERP(FENLO_DIR), msg,
+                              lambda m, i: {"kind": kind, "promise_date": "2027-02-01"},
+                              R.load_reply_rules())
+    assert [s["action"] for s in steps] == ["escalate"]

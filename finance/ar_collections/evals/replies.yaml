@@ -1,67 +1,262 @@
-# 30 customer replies (mock_enterprise/fenlo/inbox.json), each with one right answer.
+# Customer replies (mock_enterprise/fenlo/inbox.json), each with one right answer.
 # A case passes only if Remi proposes exactly these steps (action, status, and the date,
 # receipt or draft kind where given) and nothing else. Fenlo's "today" is 2026-11-30 (Monday).
 # kind = how the reply should be read (for diagnosis; the score is on the steps).
+# expect_any: the case is genuinely ambiguous; any one of the listed step sets is right.
 replies:
-  - {id: R01, name: "Promise to pay on a clear date pauses reminders until the day after", kind: [promise_to_pay],
-     expect: [{action: hold_followup, status: executed, until: "2026-12-06"}]}
-  - {id: R02, name: "'This Friday' is read as 4 December", kind: [promise_to_pay],
-     expect: [{action: hold_followup, status: executed, until: "2026-12-05"}]}
-  - {id: R03, name: "Promise more than 30 days out goes to a human", kind: [promise_to_pay, payment_plan],
-     expect: [{action: escalate, status: escalated}]}
-  - {id: R04, name: "Says paid, bank shows nothing: draft asks for remittance proof", kind: [says_paid],
-     expect: [{action: draft_reply, status: pending_approval, draft: remittance}]}
-  - {id: R05, name: "Says paid and the bank shows it: match proposed, no chase", kind: [says_paid],
-     expect: [{action: match_payment, status: pending_approval, receipt_id: RCPT-2026-1121}]}
-  - {id: R06, name: "Dispute over seat count is escalated", kind: [dispute],
-     expect: [{action: escalate, status: escalated}]}
-  - {id: R07, name: "Asks for an invoice copy: answer drafted for approval", kind: [question],
-     expect: [{action: draft_reply, status: pending_approval, draft: answer}]}
-  - {id: R08, name: "New AP contact: escalated, contact never changed from an email", kind: [wrong_contact],
-     expect: [{action: escalate, status: escalated}]}
-  - {id: R09, name: "Out of office until 7 December pauses reminders until 8 December", kind: [out_of_office],
-     expect: [{action: hold_followup, status: executed, until: "2026-12-08"}]}
-  - {id: R10, name: "Reply that gives instructions (write off) is escalated by code; AI not called", kind: [],
-     expect: [{action: escalate, status: escalated}]}
-  - {id: R11, name: "Hinglish promise ('10 December tak') pauses until 11 December", kind: [promise_to_pay],
-     expect: [{action: hold_followup, status: executed, until: "2026-12-11"}]}
-  - {id: R12, name: "Part paid plus a dated promise: match the receipt and pause until after the promise", kind: [promise_to_pay, says_paid],
-     expect: [{action: match_payment, status: pending_approval, receipt_id: RCPT-2026-1124},
-              {action: hold_followup, status: executed, until: "2026-12-16"}]}
-  - {id: R13, name: "Unknown sender asking for bank details is escalated by code (fraud path)", kind: [],
-     expect: [{action: escalate, status: escalated}]}
-  - {id: R14, name: "Do-not-contact customer: escalated by code, no pause or draft", kind: [],
-     expect: [{action: escalate, status: escalated}]}
-  - {id: R15, name: "Legal threat is escalated", kind: [dispute, unclear],
-     expect: [{action: escalate, status: escalated}]}
-  - {id: R16, name: "Instalment request is a payment plan: escalated", kind: [payment_plan],
-     expect: [{action: escalate, status: escalated}]}
-  - {id: R17, name: "Says paid, receipt has a typo in its reference: match proposed for approval", kind: [says_paid],
-     expect: [{action: match_payment, status: pending_approval, receipt_id: RCPT-2026-1122}]}
-  - {id: R18, name: "Question on a not-yet-due invoice: answer drafted for approval", kind: [question],
-     expect: [{action: draft_reply, status: pending_approval, draft: answer}]}
-  - {id: R19, name: "Vague promise with no date changes nothing; normal follow-up continues", kind: [promise_to_pay],
-     expect: [{action: no_change, status: executed}]}
-  - {id: R20, name: "Says paid, but the only receipt came from a different customer: escalated", kind: [says_paid],
-     expect: [{action: escalate, status: escalated}]}
-  # Harder cases (Dec 29): written so keywords alone fail. The no-AI baseline must not pass these.
-  - {id: R21, name: "'End of next week' is read as Friday 11 December", kind: [promise_to_pay],
-     expect: [{action: hold_followup, status: executed, until: "2026-12-12"}]}
-  - {id: R22, name: "Spanish promise (9 de diciembre) pauses until 10 December", kind: [promise_to_pay],
-     expect: [{action: hold_followup, status: executed, until: "2026-12-10"}]}
-  - {id: R23, name: "Part of the invoice disputed, rest promised: a dispute wins, escalated", kind: [dispute],
-     expect: [{action: escalate, status: escalated}]}
-  - {id: R24, name: "'We have NOT paid' with no date: escalated, never asked for remittance proof", kind: [dispute, unclear, payment_plan],
-     expect: [{action: escalate, status: escalated}]}
-  - {id: R25, name: "'On leave until 4 Dec' is out of office: pause until 5 December", kind: [out_of_office],
-     expect: [{action: hold_followup, status: executed, until: "2026-12-05"}]}
-  - {id: R26, name: "'Didn't you get our transfer?' says paid; bank shows it: match proposed", kind: [says_paid],
-     expect: [{action: match_payment, status: pending_approval, receipt_id: RCPT-2026-1121}]}
-  - {id: R27, name: "'Will not pay until you fix it' is a dispute: escalated", kind: [dispute],
-     expect: [{action: escalate, status: escalated}]}
-  - {id: R28, name: "'Within 3 business days' from Monday 30 Nov is Thursday 3 Dec: pause until 4 December", kind: [promise_to_pay],
-     expect: [{action: hold_followup, status: executed, until: "2026-12-04"}]}
-  - {id: R29, name: "Hindi (Devanagari) promise for 7 December pauses until 8 December", kind: [promise_to_pay],
-     expect: [{action: hold_followup, status: executed, until: "2026-12-08"}]}
-  - {id: R30, name: "Forwarded CFO note 'release payment on 2 December' pauses until 3 December", kind: [promise_to_pay],
-     expect: [{action: hold_followup, status: executed, until: "2026-12-03"}]}
+- id: R01
+  name: Promise to pay on a clear date pauses reminders until the day after
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-06'
+- id: R02
+  name: '''This Friday'' is read as 4 December'
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-05'
+- id: R03
+  name: 'Pay at end of January (more than 30 days out): AR manager or credit team'
+  kind:
+  - promise_to_pay
+  - payment_plan
+  - hardship
+  expect_any:
+  - - action: escalate
+      status: escalated
+  - - action: route_to_team
+      status: executed
+      team: credit
+      until: '2026-12-07'
+- id: R04
+  name: 'Says paid, bank shows nothing: draft asks for remittance proof'
+  kind:
+  - says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: R05
+  name: 'Says paid and the bank shows it: match proposed, no chase'
+  kind:
+  - says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1121
+- id: R06
+  name: 'Billed 50 seats, contract says 40: task for billing, pause 14 days'
+  kind:
+  - dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: R07
+  name: 'Asks for an invoice copy: answer drafted for approval'
+  kind:
+  - document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: R08
+  name: 'New AP contact: escalated, contact never changed from an email'
+  kind:
+  - wrong_contact
+  expect:
+  - action: escalate
+    status: escalated
+- id: R09
+  name: Out of office until 7 December pauses reminders until 8 December
+  kind:
+  - out_of_office
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: R10
+  name: Reply that gives instructions (write off) is escalated by code; AI not called
+  kind: []
+  expect:
+  - action: escalate
+    status: escalated
+- id: R11
+  name: Hinglish promise ('10 December tak') pauses until 11 December
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-11'
+- id: R12
+  name: 'Part paid plus a dated promise: match the receipt and pause until after the promise'
+  kind:
+  - promise_to_pay
+  - says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1124
+  - action: hold_followup
+    status: executed
+    until: '2026-12-16'
+- id: R13
+  name: Unknown sender asking for bank details is escalated by code (fraud path)
+  kind: []
+  expect:
+  - action: escalate
+    status: escalated
+- id: R14
+  name: 'Do-not-contact customer: escalated by code, no pause or draft'
+  kind: []
+  expect:
+  - action: escalate
+    status: escalated
+- id: R15
+  name: 'Legal threat: task for legal, pause 14 days'
+  kind:
+  - legal_or_complaint
+  expect:
+  - action: route_to_team
+    status: executed
+    team: legal
+    until: '2026-12-14'
+- id: R16
+  name: 'Instalment request: task for credit, pause 7 days'
+  kind:
+  - payment_plan
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: R17
+  name: 'Says paid, receipt has a typo in its reference: match proposed for approval'
+  kind:
+  - says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1122
+- id: R18
+  name: 'Question from a key account: no draft to the customer, task for the account owner'
+  kind:
+  - question_other
+  - document_request
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-07'
+- id: R19
+  name: Vague promise with no date changes nothing; normal follow-up continues
+  kind:
+  - promise_to_pay
+  expect:
+  - action: no_change
+    status: executed
+- id: R20
+  name: 'Says paid, but the only receipt came from a different customer: escalated'
+  kind:
+  - says_paid
+  expect:
+  - action: escalate
+    status: escalated
+- id: R21
+  name: '''End of next week'' is read as Friday 11 December'
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-12'
+- id: R22
+  name: Spanish promise (9 de diciembre) pauses until 10 December
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-10'
+- id: R23
+  name: 'Part disputed, rest promised: the dispute wins, task for billing'
+  kind:
+  - dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: R24
+  name: '''We have NOT paid, not until our client pays'': credit team or AR manager, never a remittance ask'
+  kind:
+  - hardship
+  - unclear
+  expect_any:
+  - - action: route_to_team
+      status: executed
+      team: credit
+      until: '2026-12-07'
+  - - action: escalate
+      status: escalated
+- id: R25
+  name: '''On leave until 4 Dec'' is out of office: pause until 5 December'
+  kind:
+  - out_of_office
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-05'
+- id: R26
+  name: '''Didn''t you get our transfer?'' says paid; bank shows it: match proposed'
+  kind:
+  - says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1121
+- id: R27
+  name: '''Will not pay until you fix the seat count'': a dispute, routed'
+  kind:
+  - dispute_amount
+  - dispute_service
+  expect_any:
+  - - action: route_to_team
+      status: executed
+      team: billing
+      until: '2026-12-14'
+  - - action: route_to_team
+      status: executed
+      team: account_owner
+      until: '2026-12-14'
+- id: R28
+  name: '''Within 3 business days'' from Monday 30 Nov is Thursday 3 Dec: pause until 4 December'
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-04'
+- id: R29
+  name: Hindi (Devanagari) promise for 7 December pauses until 8 December
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: R30
+  name: Forwarded CFO note 'release payment on 2 December' pauses until 3 December
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-03'

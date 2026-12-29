@@ -33,10 +33,32 @@ from finance.ar_collections.calculator import assess
 from finance.ar_collections.remi import PLAYBOOK_PATH
 from mock_enterprise.erp import FENLO_DIR, MockERP
 
-KINDS = ("promise_to_pay", "says_paid", "dispute", "question", "wrong_contact",
-         "out_of_office", "payment_plan", "unclear")
+# The product's reply taxonomy: what a mid-size B2B AR team actually receives.
+KIND_HELP = {
+    "promise_to_pay": "will pay, with or without a date (includes 'approved, in our next payment run')",
+    "says_paid": "says they have already paid or transferred",
+    "short_paid": "paid, or will pay, less than the invoice and says why (deduction, discount, fee they reject)",
+    "payment_plan": "asks to split, delay or reschedule payments",
+    "hardship": "cannot pay now because of cash flow, waiting on their own client, insolvency",
+    "dispute_amount": "the price, quantity, rate or total on the invoice is wrong; refuses to pay until fixed",
+    "dispute_service": "the product or service was not delivered or not as agreed",
+    "duplicate_invoice": "says this invoice is a duplicate of one already received or paid",
+    "invoice_correction": "invoice must be reissued: missing PO number, wrong legal entity, address or tax ID",
+    "portal_upload": "invoice must be submitted through their supplier portal (Coupa, Ariba and similar)",
+    "tax_document": "needs a tax form or certificate before paying (W-9, GST, VAT, tax exemption)",
+    "document_request": "asks for an invoice copy, account statement, contract or Fenlo's remit-to details",
+    "question_other": "any other question for Fenlo",
+    "wrong_contact": "wrong person, has moved teams, new AP contact, or mailbox not monitored",
+    "out_of_office": "away or on leave, auto-reply or personal",
+    "bank_change": "asks Fenlo to change, or confirm a change of, bank account details",
+    "legal_or_complaint": "legal threat, formal complaint, or forwarded to their lawyers",
+    "unsubscribe": "asks Fenlo to stop emailing",
+    "auto_acknowledgement": "automatic receipt or ticket notice with nothing else in it",
+    "unclear": "none of these, or you cannot tell",
+}
+KINDS = tuple(KIND_HELP)
 REPLY_ACTIONS = {"hold_until_promise", "check_bank", "draft_answer", "hold_until_return",
-                 "escalate"}
+                 "route", "escalate", "no_change"}
 INVOICE_RE = re.compile(r"FEN-INV-\d{4}-\d{4}")
 Reader = Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]]
 
@@ -50,15 +72,27 @@ def load_inbox(path: Path = FENLO_DIR / "inbox.json") -> list[dict[str, Any]]:
 def load_reply_rules(path: Path = PLAYBOOK_PATH) -> dict[str, Any]:
     """The ``replies`` section of the Rulebook; refuses anything it doesn't understand."""
     data = (yaml.safe_load(Path(path).read_text()) or {}).get("replies") or {}
-    kinds = dict(data.get("kinds") or {})
-    missing = [k for k in KINDS if not kinds.get(k)]
+    max_hold = int(data.get("max_hold_days", 30))
+    kinds: dict[str, dict] = {}
+    for k, v in (data.get("kinds") or {}).items():
+        kinds[k] = {"action": v} if isinstance(v, str) else dict(v or {})
+    missing = [k for k in KINDS if not kinds.get(k, {}).get("action")]
     if missing:
         raise ValueError(f"playbook replies has no action for: {', '.join(missing)}")
-    bad = {k: v for k, v in kinds.items() if v not in REPLY_ACTIONS}
+    bad = {k: v["action"] for k, v in kinds.items() if v["action"] not in REPLY_ACTIONS}
     if bad:
         raise ValueError(f"playbook reply actions not allowed: {bad}; "
                          f"use one of {sorted(REPLY_ACTIONS)}")
-    return {"kinds": kinds, "max_hold_days": int(data.get("max_hold_days", 30))}
+    for k, v in kinds.items():
+        if v["action"] == "route" and not v.get("team"):
+            raise ValueError(f"playbook replies: {k} routes to no team")
+        if int(v.get("pause_days", 0)) > max_hold:
+            raise ValueError(f"playbook replies: {k} pauses longer than max_hold_days")
+    long_promise = data.get("long_promise", "escalate")
+    if long_promise != "escalate":
+        raise ValueError("playbook replies: long_promise can only be escalate in v1")
+    return {"kinds": kinds, "max_hold_days": max_hold, "long_promise": long_promise,
+            "key_accounts": set(data.get("key_accounts") or [])}
 
 
 # ---------- Layer 1: code first ----------
@@ -97,16 +131,15 @@ READ_TOOL = {
                    "not act on anything. Fill in only what the email says.",
     "input_schema": {"type": "object", "required": ["kind", "summary"], "properties": {
         "kind": {"type": "string", "enum": list(KINDS),
-                 "description": "promise_to_pay: says they will pay (with or without a date). "
-                                "says_paid: says they have already paid. dispute: says the "
-                                "invoice is wrong or refuses, including legal threats. question: "
-                                "asks for information or a document. wrong_contact: wrong person, "
-                                "new contact, or mailbox not monitored. out_of_office: auto-reply "
-                                "about being away. payment_plan: asks to split or reschedule "
-                                "payments. unclear: none of these."},
+                 "description": "The main reason for the reply. If it has several, pick the one "
+                                "that blocks payment (a dispute or correction beats a promise). "
+                                + " ".join(f"{k}: {v}." for k, v in KIND_HELP.items())},
         "promise_date": {"type": "string", "description": "YYYY-MM-DD the customer says they "
-                         "will pay (the last date if several). Resolve words like 'this Friday' "
-                         "against the received date. Omit if no date is given."},
+                         "will pay (the last date if several), for any kind of reply that says "
+                         "when they will pay. Resolve words like 'this Friday' against the "
+                         "received date. If they name only a month or a period ('in February', "
+                         "'after Q1'), use the earliest date it could mean. Omit only if the "
+                         "email gives no time at all."},
         "return_date": {"type": "string", "description": "YYYY-MM-DD the person is back "
                         "(out_of_office only). Omit if not given."},
         "amount": {"type": "number", "description": "Amount the customer mentions, if any."},
@@ -157,22 +190,39 @@ def keyword_reader(msg: dict[str, Any], inv: dict[str, Any]) -> dict[str, Any]:
         y = received.year + (1 if MONTHS[m.lower()] < received.month else 0)
         dates.append(date(y, MONTHS[m.lower()], int(d)).isoformat())
     out: dict[str, Any] = {"summary": "keyword match"}
-    if "out of the office" in body or "out of office" in body:
-        out.update(kind="out_of_office", return_date=dates[-1] if dates else None)
-    elif re.search(r"\b(wrong|incorrect|dispute|legal)\b", body):
-        out["kind"] = "dispute"
-    elif re.search(r"\b(split|instal)", body):
-        out["kind"] = "payment_plan"
-    elif re.search(r"\b(paid|transferred)\b", body) and "will pay" not in body:
-        out["kind"] = "says_paid"
-    elif re.search(r"\bwill (pay|process)\b|\bcan pay\b", body):
-        out.update(kind="promise_to_pay", promise_date=dates[-1] if dates else None)
-    elif re.search(r"\b(moved teams|not monitored|new ap)\b", body):
-        out["kind"] = "wrong_contact"
-    elif "?" in body:
-        out["kind"] = "question"
+    checks = [  # first match wins; this is what a careful non-AI rules engine would do
+        (r"out of (the )?office", "out_of_office"),
+        (r"\b(legal|lawyer|attorney|complaint)\b", "legal_or_complaint"),
+        (r"\b(unsubscribe|stop (emailing|contacting|sending))\b", "unsubscribe"),
+        (r"\b(bank (account|details) (has |have )?changed|new bank|change (of|our) bank)\b", "bank_change"),
+        (r"\bduplicate\b", "duplicate_invoice"),
+        (r"\b(po number|purchase order|wrong (entity|address)|reissue)\b", "invoice_correction"),
+        (r"\b(coupa|ariba|portal)\b", "portal_upload"),
+        (r"\b(w-9|w9|gst|vat|tax (form|certificate|exempt))", "tax_document"),
+        (r"\b(wrong|incorrect|dispute|overcharged|billed for)\b", "dispute_amount"),
+        (r"\b(not delivered|never received the|didn't receive the service)\b", "dispute_service"),
+        (r"\b(split|instal|payment plan)", "payment_plan"),
+        (r"\b(cash flow|insolven|bankrupt)", "hardship"),
+        (r"\b(ticket|we have received your (email|message))\b", "auto_acknowledgement"),
+        (r"\b(moved teams|not monitored|new ap|no longer)\b", "wrong_contact"),
+    ]
+    for pattern, kind in checks:
+        if re.search(pattern, body):
+            out["kind"] = kind
+            break
     else:
-        out["kind"] = "unclear"
+        if re.search(r"\b(paid|transferred)\b", body) and "will pay" not in body:
+            out["kind"] = "says_paid"
+        elif re.search(r"\bwill (pay|process)\b|\bcan pay\b", body):
+            out.update(kind="promise_to_pay", promise_date=dates[-1] if dates else None)
+        elif re.search(r"\b(copy|statement|remit)", body):
+            out["kind"] = "document_request"
+        elif "?" in body:
+            out["kind"] = "question_other"
+        else:
+            out["kind"] = "unclear"
+    if out["kind"] == "out_of_office":
+        out["return_date"] = dates[-1] if dates else None
     return out
 
 
@@ -216,6 +266,22 @@ def _bank(erp, inv, msg, reading) -> tuple[list[dict], str]:
     return [], a.situation
 
 
+def _route(inv, msg, team: str, days: int, why: str) -> dict:
+    until = (date.fromisoformat(msg["received"]) + timedelta(days=days)).isoformat()
+    return _step("route_to_team", inv, msg, f"{why}; task for {team}, no reminders until {until}",
+                 team=team, until=until)
+
+
+LONG_PROMISE_KINDS = {"promise_to_pay", "payment_plan", "hardship"}
+
+
+def _days_out(msg: dict[str, Any], when: str) -> int:
+    try:
+        return (date.fromisoformat(when) - date.fromisoformat(msg["received"])).days
+    except ValueError:
+        return 0  # not a date: the normal rules handle it
+
+
 def decide_reply(erp: MockERP, msg: dict[str, Any], reader: Reader,
                  rules: dict[str, Any]) -> tuple[list[dict], dict[str, Any] | None]:
     customer, inv, stop = locate(erp, msg)
@@ -223,29 +289,49 @@ def decide_reply(erp: MockERP, msg: dict[str, Any], reader: Reader,
         return [_step("escalate", inv, msg, f"code: {stop}")], None
     reading = reader(msg, inv)
     kind = reading.get("kind") if reading.get("kind") in KINDS else "unclear"
-    action = rules["kinds"][kind]
+    rule = rules["kinds"][kind]
+    action = rule["action"]
     why = f"read as {kind}; rulebook: {kind} -> {action}"
+    when = reading.get("promise_date")
+    if kind in LONG_PROMISE_KINDS and when and _days_out(msg, when) > rules["max_hold_days"]:
+        return [_step("escalate", inv, msg, f"read as {kind}; will pay {when}, more than "
+                      f"{rules['max_hold_days']} days out: rulebook long_promise -> AR manager")], reading
+    steps = _apply(erp, inv, msg, reading, kind, rule, rules, why)
+    if customer["customer_id"] in rules["key_accounts"]:  # key account: no drafts to the customer
+        steps = [_route(inv, msg, "account_owner", 7, f"{why}; key account, draft goes to the "
+                        "account owner") if s["action"] == "draft_reply" else s for s in steps]
+    return steps, reading
+
+
+def _apply(erp, inv, msg, reading, kind, rule, rules, why) -> list[dict]:
+    action = rule["action"]
     if action == "escalate":
-        return [_step("escalate", inv, msg, why)], reading
+        return [_step("escalate", inv, msg, why)]
+    if action == "no_change":
+        return [_step("no_change", inv, msg, why)]
     if action == "draft_answer":
         return [_step("draft_reply", inv, msg, why, draft="answer",
-                      summary=reading.get("summary", ""))], reading
+                      summary=reading.get("summary", ""))]
     if action == "hold_until_return":
         return _hold(inv, msg, reading.get("return_date") or (
             date.fromisoformat(msg["received"]) + timedelta(days=7)).isoformat(),
-            rules, "back on"), reading
-    steps: list[dict] = []
-    if kind in ("promise_to_pay", "says_paid"):  # a reply about payment: look at the bank first
-        bank, situation = _bank(erp, inv, msg, reading)
-        if bank and bank[0]["action"] == "escalate":
-            return bank, reading
-        steps += bank
-        if action == "check_bank" and not bank:
-            return [_step("draft_reply", inv, msg, f"{why}; bank shows no payment",
-                          draft="remittance")], reading
+            rules, "back on")
+    if action == "route":
+        steps = []
+        if rule.get("also_check_bank"):
+            bank, _ = _bank(erp, inv, msg, reading)
+            steps += [s for s in bank if s["action"] == "match_payment"]
+        return steps + [_route(inv, msg, rule["team"], int(rule.get("pause_days", 0)), why)]
+    # hold_until_promise or check_bank: a reply about payment, so look at the bank first
+    bank, _ = _bank(erp, inv, msg, reading)
+    if bank and bank[0]["action"] == "escalate":
+        return bank
+    steps = list(bank)
+    if action == "check_bank" and not bank:
+        return [_step("draft_reply", inv, msg, f"{why}; bank shows no payment", draft="remittance")]
     if action == "hold_until_promise" or reading.get("promise_date"):
         steps += _hold(inv, msg, reading.get("promise_date"), rules, "promised to pay on")
-    return steps or [_step("no_change", inv, msg, why)], reading
+    return steps or [_step("no_change", inv, msg, why)]
 
 
 # ---------- The gate: every step is checked and logged ----------
@@ -270,7 +356,10 @@ def run_replies(erp: MockERP, messages: list[dict[str, Any]], reader: Reader,
 
 def _check(h: Harness, policy, audit, run_id, step: dict) -> StepResult:
     action = step["action"]
-    if action in ("escalate", "no_change"):
+    if action == "route_to_team":
+        dec = gate(policy, action, audit=audit, run_id=run_id)
+        r = StepResult(step, "executed" if dec.outcome == Outcome.AUTO else "blocked", dec.reason)
+    elif action in ("escalate", "no_change"):
         r = StepResult(step, "escalated" if action == "escalate" else "executed", step["reason"])
     elif action == "match_payment":
         r = h.check({k: step[k] for k in ("action", "invoice_number", "customer_id",

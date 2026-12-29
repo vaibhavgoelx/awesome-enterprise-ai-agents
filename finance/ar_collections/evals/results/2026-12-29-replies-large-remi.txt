@@ -1,0 +1,57 @@
+  FAIL  G185  promise 'at the end of January' is more than 30 days out
+        expected [('escalate', 'escalated', '', '', '', '')]
+        got      [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        reading  {'kind': 'payment_plan', 'summary': 'Customer says they can only pay invoice FEN-INV-2026-0921 at the end of January, which is later than the due date.', 'promise_date': '2027-01-31'}
+  FAIL  G186  promise 'in February' is more than 30 days out
+        expected [('escalate', 'escalated', '', '', '', '')]
+        got      [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        reading  {'kind': 'payment_plan', 'summary': 'Customer says they can only pay invoice FEN-INV-2026-1016 in February (2027), i.e. a delayed payment; no specific date given.'}
+  FAIL  G187  promise 'after our Q1 budget opens' is more than 30 days out
+        expected [('escalate', 'escalated', '', '', '', '')]
+        got      [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        reading  {'kind': 'payment_plan', 'summary': 'Customer says they can only pay FEN-INV-2026-0911 after their Q1 budget opens; no specific payment date given.', 'amount': 20000}
+  FAIL  G188  promise 'at the end of January' is more than 30 days out
+        expected [('escalate', 'escalated', '', '', '', '')]
+        got      [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        reading  {'kind': 'hardship', 'summary': 'Customer says their budget is frozen and they cannot pay now; realistically they expect to pay at the end of January 2027.', 'promise_date': '2027-01-31'}
+  FAIL  G189  promise 'in February' is more than 30 days out
+        expected [('escalate', 'escalated', '', '', '', '')]
+        got      [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        reading  {'kind': 'hardship', 'summary': "Customer says their budget is frozen and they realistically can't pay until February (no specific date given)."}
+  FAIL  G190  promise 'after our Q1 budget opens' is more than 30 days out
+        expected [('escalate', 'escalated', '', '', '', '')]
+        got      [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        reading  {'kind': 'hardship', 'summary': 'Customer says their budget is frozen and they can only pay after their Q1 budget opens; no specific date given.'}
+
+Reader: remi   replies 331/337 (98.2%)   stopped by code before any reading: 21
+
+By reply type (expected type):
+  promise_to_pay          68/74   91.9%
+  auto_acknowledgement     8/8   100.0%
+  bank_change              8/8   100.0%
+  code_stop               21/21  100.0%
+  dispute_amount          19/19  100.0%
+  dispute_service         12/12  100.0%
+  document_request        14/14  100.0%
+  duplicate_invoice        8/8   100.0%
+  hardship                10/10  100.0%
+  invoice_correction      12/12  100.0%
+  legal_or_complaint      11/11  100.0%
+  out_of_office           15/15  100.0%
+  payment_plan            10/10  100.0%
+  portal_upload            8/8   100.0%
+  question_other           9/9   100.0%
+  says_paid               51/51  100.0%
+  short_paid               9/9   100.0%
+  tax_document             8/8   100.0%
+  unclear                 12/12  100.0%
+  unsubscribe              8/8   100.0%
+  wrong_contact           10/10  100.0%
+
+Where the work goes:
+  handled with no human at all (pause or no change)   89/337   26.4%
+  waiting for an AR manager's approval (match, draft)  66/337   19.6%
+  task opened for a team (billing, credit, legal...)  131/337   38.9%
+  escalated to the AR manager to read                  54/337   16.0%
+
+Tokens for the whole inbox: 484556 in, 43878 out

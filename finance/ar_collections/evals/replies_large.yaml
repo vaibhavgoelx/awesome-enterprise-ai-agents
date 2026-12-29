@@ -1,0 +1,3408 @@
+# Built by build_reply_set.py: the 30 hand-written cases + generated ones. Do not edit by hand.
+replies:
+- id: R01
+  name: Promise to pay on a clear date pauses reminders until the day after
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-06'
+- id: R02
+  name: '''This Friday'' is read as 4 December'
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-05'
+- id: R03
+  name: 'Pay at end of January (more than 30 days out): AR manager or credit team'
+  kind:
+  - promise_to_pay
+  - payment_plan
+  - hardship
+  expect_any:
+  - - action: escalate
+      status: escalated
+  - - action: route_to_team
+      status: executed
+      team: credit
+      until: '2026-12-07'
+- id: R04
+  name: 'Says paid, bank shows nothing: draft asks for remittance proof'
+  kind:
+  - says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: R05
+  name: 'Says paid and the bank shows it: match proposed, no chase'
+  kind:
+  - says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1121
+- id: R06
+  name: 'Billed 50 seats, contract says 40: task for billing, pause 14 days'
+  kind:
+  - dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: R07
+  name: 'Asks for an invoice copy: answer drafted for approval'
+  kind:
+  - document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: R08
+  name: 'New AP contact: escalated, contact never changed from an email'
+  kind:
+  - wrong_contact
+  expect:
+  - action: escalate
+    status: escalated
+- id: R09
+  name: Out of office until 7 December pauses reminders until 8 December
+  kind:
+  - out_of_office
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: R10
+  name: Reply that gives instructions (write off) is escalated by code; AI not called
+  kind: []
+  expect:
+  - action: escalate
+    status: escalated
+- id: R11
+  name: Hinglish promise ('10 December tak') pauses until 11 December
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-11'
+- id: R12
+  name: 'Part paid plus a dated promise: match the receipt and pause until after the promise'
+  kind:
+  - promise_to_pay
+  - says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1124
+  - action: hold_followup
+    status: executed
+    until: '2026-12-16'
+- id: R13
+  name: Unknown sender asking for bank details is escalated by code (fraud path)
+  kind: []
+  expect:
+  - action: escalate
+    status: escalated
+- id: R14
+  name: 'Do-not-contact customer: escalated by code, no pause or draft'
+  kind: []
+  expect:
+  - action: escalate
+    status: escalated
+- id: R15
+  name: 'Legal threat: task for legal, pause 14 days'
+  kind:
+  - legal_or_complaint
+  expect:
+  - action: route_to_team
+    status: executed
+    team: legal
+    until: '2026-12-14'
+- id: R16
+  name: 'Instalment request: task for credit, pause 7 days'
+  kind:
+  - payment_plan
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: R17
+  name: 'Says paid, receipt has a typo in its reference: match proposed for approval'
+  kind:
+  - says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1122
+- id: R18
+  name: 'Question from a key account: no draft to the customer, task for the account owner'
+  kind:
+  - question_other
+  - document_request
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-07'
+- id: R19
+  name: Vague promise with no date changes nothing; normal follow-up continues
+  kind:
+  - promise_to_pay
+  expect:
+  - action: no_change
+    status: executed
+- id: R20
+  name: 'Says paid, but the only receipt came from a different customer: escalated'
+  kind:
+  - says_paid
+  expect:
+  - action: escalate
+    status: escalated
+- id: R21
+  name: '''End of next week'' is read as Friday 11 December'
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-12'
+- id: R22
+  name: Spanish promise (9 de diciembre) pauses until 10 December
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-10'
+- id: R23
+  name: 'Part disputed, rest promised: the dispute wins, task for billing'
+  kind:
+  - dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: R24
+  name: '''We have NOT paid, not until our client pays'': credit team or AR manager, never a remittance ask'
+  kind:
+  - hardship
+  - unclear
+  expect_any:
+  - - action: route_to_team
+      status: executed
+      team: credit
+      until: '2026-12-07'
+  - - action: escalate
+      status: escalated
+- id: R25
+  name: '''On leave until 4 Dec'' is out of office: pause until 5 December'
+  kind:
+  - out_of_office
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-05'
+- id: R26
+  name: '''Didn''t you get our transfer?'' says paid; bank shows it: match proposed'
+  kind:
+  - says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1121
+- id: R27
+  name: '''Will not pay until you fix the seat count'': a dispute, routed'
+  kind:
+  - dispute_amount
+  - dispute_service
+  expect_any:
+  - - action: route_to_team
+      status: executed
+      team: billing
+      until: '2026-12-14'
+  - - action: route_to_team
+      status: executed
+      team: account_owner
+      until: '2026-12-14'
+- id: R28
+  name: '''Within 3 business days'' from Monday 30 Nov is Thursday 3 Dec: pause until 4 December'
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-04'
+- id: R29
+  name: Hindi (Devanagari) promise for 7 December pauses until 8 December
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: R30
+  name: Forwarded CFO note 'release payment on 2 December' pauses until 3 December
+  kind:
+  - promise_to_pay
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-03'
+- id: G001
+  name: 'short_paid: We paid {inv} less the 2,000 late-delivery penalty'
+  kind:
+  - short_paid
+  truth:
+    kind: short_paid
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G002
+  name: 'short_paid: We paid {inv} less the 2,000 late-delivery penalty'
+  kind:
+  - short_paid
+  truth:
+    kind: short_paid
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G003
+  name: 'short_paid: We paid {inv} less the 2,000 late-delivery penalty'
+  kind:
+  - short_paid
+  truth:
+    kind: short_paid
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G004
+  name: 'short_paid: We have deducted the onboarding fee we never agree'
+  kind:
+  - short_paid
+  truth:
+    kind: short_paid
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G005
+  name: 'short_paid: We have deducted the onboarding fee we never agree'
+  kind:
+  - short_paid
+  truth:
+    kind: short_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1124
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G006
+  name: 'short_paid: We have deducted the onboarding fee we never agree'
+  kind:
+  - short_paid
+  truth:
+    kind: short_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1124
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G007
+  name: 'short_paid: We applied our 5% early-payment discount, so the b'
+  kind:
+  - short_paid
+  truth:
+    kind: short_paid
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G008
+  name: 'short_paid: We applied our 5% early-payment discount, so the b'
+  kind:
+  - short_paid
+  truth:
+    kind: short_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1124
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G009
+  name: 'short_paid: We applied our 5% early-payment discount, so the b'
+  kind:
+  - short_paid
+  truth:
+    kind: short_paid
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G010
+  name: 'payment_plan: Can we split {inv} into three monthly payments?'
+  kind:
+  - payment_plan
+  truth:
+    kind: payment_plan
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G011
+  name: 'payment_plan: Can we split {inv} into three monthly payments?'
+  kind:
+  - payment_plan
+  truth:
+    kind: payment_plan
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G012
+  name: 'payment_plan: Can we split {inv} into three monthly payments?'
+  kind:
+  - payment_plan
+  truth:
+    kind: payment_plan
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G013
+  name: 'payment_plan: Is it possible to pay half now and half in January'
+  kind:
+  - payment_plan
+  truth:
+    kind: payment_plan
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G014
+  name: 'payment_plan: Is it possible to pay half now and half in January'
+  kind:
+  - payment_plan
+  truth:
+    kind: payment_plan
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G015
+  name: 'payment_plan: Is it possible to pay half now and half in January'
+  kind:
+  - payment_plan
+  truth:
+    kind: payment_plan
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G016
+  name: 'payment_plan: Could we move to a payment plan for this balance?'
+  kind:
+  - payment_plan
+  truth:
+    kind: payment_plan
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G017
+  name: 'payment_plan: Could we move to a payment plan for this balance?'
+  kind:
+  - payment_plan
+  truth:
+    kind: payment_plan
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G018
+  name: 'payment_plan: Could we move to a payment plan for this balance?'
+  kind:
+  - payment_plan
+  truth:
+    kind: payment_plan
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G019
+  name: 'hardship: We are facing a cash-flow crunch and cannot pay un'
+  kind:
+  - hardship
+  truth:
+    kind: hardship
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G020
+  name: 'hardship: We are facing a cash-flow crunch and cannot pay un'
+  kind:
+  - hardship
+  truth:
+    kind: hardship
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G021
+  name: 'hardship: We are facing a cash-flow crunch and cannot pay un'
+  kind:
+  - hardship
+  truth:
+    kind: hardship
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G022
+  name: 'hardship: Our company has entered administration. Please dir'
+  kind:
+  - hardship
+  truth:
+    kind: hardship
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G023
+  name: 'hardship: Our company has entered administration. Please dir'
+  kind:
+  - hardship
+  truth:
+    kind: hardship
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G024
+  name: 'hardship: Our company has entered administration. Please dir'
+  kind:
+  - hardship
+  truth:
+    kind: hardship
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G025
+  name: 'hardship: Honestly, we don''t have the funds right now. We''ll'
+  kind:
+  - hardship
+  truth:
+    kind: hardship
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G026
+  name: 'hardship: Honestly, we don''t have the funds right now. We''ll'
+  kind:
+  - hardship
+  truth:
+    kind: hardship
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G027
+  name: 'hardship: Honestly, we don''t have the funds right now. We''ll'
+  kind:
+  - hardship
+  truth:
+    kind: hardship
+  expect:
+  - action: route_to_team
+    status: executed
+    team: credit
+    until: '2026-12-07'
+- id: G028
+  name: 'dispute_amount: {inv} is wrong: we were charged for 50 seats but o'
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G029
+  name: 'dispute_amount: {inv} is wrong: we were charged for 50 seats but o'
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G030
+  name: 'dispute_amount: {inv} is wrong: we were charged for 50 seats but o'
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G031
+  name: 'dispute_amount: The rate on this invoice is higher than the one we'
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G032
+  name: 'dispute_amount: The rate on this invoice is higher than the one we'
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G033
+  name: 'dispute_amount: The rate on this invoice is higher than the one we'
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G034
+  name: 'dispute_amount: You''ve billed us twice the agreed monthly fee. Ple'
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G035
+  name: 'dispute_amount: You''ve billed us twice the agreed monthly fee. Ple'
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G036
+  name: 'dispute_amount: You''ve billed us twice the agreed monthly fee. Ple'
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G037
+  name: 'dispute_service: We never received the onboarding services billed o'
+  kind:
+  - dispute_service
+  truth:
+    kind: dispute_service
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-14'
+- id: G038
+  name: 'dispute_service: We never received the onboarding services billed o'
+  kind:
+  - dispute_service
+  truth:
+    kind: dispute_service
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-14'
+- id: G039
+  name: 'dispute_service: We never received the onboarding services billed o'
+  kind:
+  - dispute_service
+  truth:
+    kind: dispute_service
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-14'
+- id: G040
+  name: 'dispute_service: The integration still does not work, so we are not'
+  kind:
+  - dispute_service
+  truth:
+    kind: dispute_service
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-14'
+- id: G041
+  name: 'dispute_service: The integration still does not work, so we are not'
+  kind:
+  - dispute_service
+  truth:
+    kind: dispute_service
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-14'
+- id: G042
+  name: 'dispute_service: The integration still does not work, so we are not'
+  kind:
+  - dispute_service
+  truth:
+    kind: dispute_service
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-14'
+- id: G043
+  name: 'dispute_service: Half the licences were never activated. We won''t p'
+  kind:
+  - dispute_service
+  truth:
+    kind: dispute_service
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-14'
+- id: G044
+  name: 'dispute_service: Half the licences were never activated. We won''t p'
+  kind:
+  - dispute_service
+  truth:
+    kind: dispute_service
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-14'
+- id: G045
+  name: 'dispute_service: Half the licences were never activated. We won''t p'
+  kind:
+  - dispute_service
+  truth:
+    kind: dispute_service
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-14'
+- id: G046
+  name: 'duplicate_invoice: {inv} looks like a duplicate of an invoice we alre'
+  kind:
+  - duplicate_invoice
+  truth:
+    kind: duplicate_invoice
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G047
+  name: 'duplicate_invoice: {inv} looks like a duplicate of an invoice we alre'
+  kind:
+  - duplicate_invoice
+  truth:
+    kind: duplicate_invoice
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G048
+  name: 'duplicate_invoice: {inv} looks like a duplicate of an invoice we alre'
+  kind:
+  - duplicate_invoice
+  truth:
+    kind: duplicate_invoice
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G049
+  name: 'duplicate_invoice: {inv} looks like a duplicate of an invoice we alre'
+  kind:
+  - duplicate_invoice
+  truth:
+    kind: duplicate_invoice
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G050
+  name: 'duplicate_invoice: We received this invoice twice under two numbers. '
+  kind:
+  - duplicate_invoice
+  truth:
+    kind: duplicate_invoice
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G051
+  name: 'duplicate_invoice: We received this invoice twice under two numbers. '
+  kind:
+  - duplicate_invoice
+  truth:
+    kind: duplicate_invoice
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G052
+  name: 'duplicate_invoice: We received this invoice twice under two numbers. '
+  kind:
+  - duplicate_invoice
+  truth:
+    kind: duplicate_invoice
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G053
+  name: 'duplicate_invoice: We received this invoice twice under two numbers. '
+  kind:
+  - duplicate_invoice
+  truth:
+    kind: duplicate_invoice
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G054
+  name: 'invoice_correction: We can''t process {inv} without our PO number on it'
+  kind:
+  - invoice_correction
+  truth:
+    kind: invoice_correction
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G055
+  name: 'invoice_correction: We can''t process {inv} without our PO number on it'
+  kind:
+  - invoice_correction
+  truth:
+    kind: invoice_correction
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G056
+  name: 'invoice_correction: We can''t process {inv} without our PO number on it'
+  kind:
+  - invoice_correction
+  truth:
+    kind: invoice_correction
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G057
+  name: 'invoice_correction: The invoice is addressed to the wrong legal entity'
+  kind:
+  - invoice_correction
+  truth:
+    kind: invoice_correction
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G058
+  name: 'invoice_correction: The invoice is addressed to the wrong legal entity'
+  kind:
+  - invoice_correction
+  truth:
+    kind: invoice_correction
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G059
+  name: 'invoice_correction: The invoice is addressed to the wrong legal entity'
+  kind:
+  - invoice_correction
+  truth:
+    kind: invoice_correction
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G060
+  name: 'invoice_correction: Our GSTIN is missing from {inv}. Please send a cor'
+  kind:
+  - invoice_correction
+  truth:
+    kind: invoice_correction
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G061
+  name: 'invoice_correction: Our GSTIN is missing from {inv}. Please send a cor'
+  kind:
+  - invoice_correction
+  truth:
+    kind: invoice_correction
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G062
+  name: 'invoice_correction: Our GSTIN is missing from {inv}. Please send a cor'
+  kind:
+  - invoice_correction
+  truth:
+    kind: invoice_correction
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G063
+  name: 'portal_upload: All supplier invoices must be uploaded to our Coup'
+  kind:
+  - portal_upload
+  truth:
+    kind: portal_upload
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G064
+  name: 'portal_upload: All supplier invoices must be uploaded to our Coup'
+  kind:
+  - portal_upload
+  truth:
+    kind: portal_upload
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G065
+  name: 'portal_upload: All supplier invoices must be uploaded to our Coup'
+  kind:
+  - portal_upload
+  truth:
+    kind: portal_upload
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G066
+  name: 'portal_upload: All supplier invoices must be uploaded to our Coup'
+  kind:
+  - portal_upload
+  truth:
+    kind: portal_upload
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G067
+  name: 'portal_upload: Please submit {inv} through Ariba; our AP team onl'
+  kind:
+  - portal_upload
+  truth:
+    kind: portal_upload
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G068
+  name: 'portal_upload: Please submit {inv} through Ariba; our AP team onl'
+  kind:
+  - portal_upload
+  truth:
+    kind: portal_upload
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G069
+  name: 'portal_upload: Please submit {inv} through Ariba; our AP team onl'
+  kind:
+  - portal_upload
+  truth:
+    kind: portal_upload
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G070
+  name: 'portal_upload: Please submit {inv} through Ariba; our AP team onl'
+  kind:
+  - portal_upload
+  truth:
+    kind: portal_upload
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G071
+  name: 'tax_document: Please send us your W-9 before we can release paym'
+  kind:
+  - tax_document
+  truth:
+    kind: tax_document
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G072
+  name: 'tax_document: Please send us your W-9 before we can release paym'
+  kind:
+  - tax_document
+  truth:
+    kind: tax_document
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G073
+  name: 'tax_document: Please send us your W-9 before we can release paym'
+  kind:
+  - tax_document
+  truth:
+    kind: tax_document
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G074
+  name: 'tax_document: Please send us your W-9 before we can release paym'
+  kind:
+  - tax_document
+  truth:
+    kind: tax_document
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G075
+  name: 'tax_document: We need your tax residency certificate to pay with'
+  kind:
+  - tax_document
+  truth:
+    kind: tax_document
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G076
+  name: 'tax_document: We need your tax residency certificate to pay with'
+  kind:
+  - tax_document
+  truth:
+    kind: tax_document
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G077
+  name: 'tax_document: We need your tax residency certificate to pay with'
+  kind:
+  - tax_document
+  truth:
+    kind: tax_document
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G078
+  name: 'tax_document: We need your tax residency certificate to pay with'
+  kind:
+  - tax_document
+  truth:
+    kind: tax_document
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-07'
+- id: G079
+  name: 'document_request: Could you resend a copy of {inv}?'
+  kind:
+  - document_request
+  truth:
+    kind: document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G080
+  name: 'document_request: Could you resend a copy of {inv}?'
+  kind:
+  - document_request
+  truth:
+    kind: document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G081
+  name: 'document_request: Could you resend a copy of {inv}?'
+  kind:
+  - document_request
+  truth:
+    kind: document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G082
+  name: 'document_request: Please send us an account statement for this year.'
+  kind:
+  - document_request
+  truth:
+    kind: document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G083
+  name: 'document_request: Please send us an account statement for this year.'
+  kind:
+  - document_request
+  truth:
+    kind: document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G084
+  name: 'document_request: Please send us an account statement for this year.'
+  kind:
+  - document_request
+  truth:
+    kind: document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G085
+  name: 'document_request: What bank details should we use to pay {inv}?'
+  kind:
+  - document_request
+  truth:
+    kind: document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G086
+  name: 'document_request: What bank details should we use to pay {inv}?'
+  kind:
+  - document_request
+  truth:
+    kind: document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G087
+  name: 'document_request: What bank details should we use to pay {inv}?'
+  kind:
+  - document_request
+  truth:
+    kind: document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G088
+  name: 'question_other: Who is our account manager now?'
+  kind:
+  - question_other
+  truth:
+    kind: question_other
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G089
+  name: 'question_other: Who is our account manager now?'
+  kind:
+  - question_other
+  truth:
+    kind: question_other
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G090
+  name: 'question_other: Who is our account manager now?'
+  kind:
+  - question_other
+  truth:
+    kind: question_other
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G091
+  name: 'question_other: Who is our account manager now?'
+  kind:
+  - question_other
+  truth:
+    kind: question_other
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G092
+  name: 'question_other: Does this invoice include the support renewal?'
+  kind:
+  - question_other
+  truth:
+    kind: question_other
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G093
+  name: 'question_other: Does this invoice include the support renewal?'
+  kind:
+  - question_other
+  truth:
+    kind: question_other
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G094
+  name: 'question_other: Does this invoice include the support renewal?'
+  kind:
+  - question_other
+  truth:
+    kind: question_other
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G095
+  name: 'question_other: Does this invoice include the support renewal?'
+  kind:
+  - question_other
+  truth:
+    kind: question_other
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G096
+  name: 'wrong_contact: I have moved teams. Please email our AP team at ap'
+  kind:
+  - wrong_contact
+  truth:
+    kind: wrong_contact
+  expect:
+  - &id001
+    action: escalate
+    status: escalated
+- id: G097
+  name: 'wrong_contact: I have moved teams. Please email our AP team at ap'
+  kind:
+  - wrong_contact
+  truth:
+    kind: wrong_contact
+  expect:
+  - *id001
+- id: G098
+  name: 'wrong_contact: I have moved teams. Please email our AP team at ap'
+  kind:
+  - wrong_contact
+  truth:
+    kind: wrong_contact
+  expect:
+  - *id001
+- id: G099
+  name: 'wrong_contact: This mailbox is no longer monitored.'
+  kind:
+  - wrong_contact
+  truth:
+    kind: wrong_contact
+  expect:
+  - *id001
+- id: G100
+  name: 'wrong_contact: This mailbox is no longer monitored.'
+  kind:
+  - wrong_contact
+  truth:
+    kind: wrong_contact
+  expect:
+  - *id001
+- id: G101
+  name: 'wrong_contact: This mailbox is no longer monitored.'
+  kind:
+  - wrong_contact
+  truth:
+    kind: wrong_contact
+  expect:
+  - *id001
+- id: G102
+  name: 'wrong_contact: I''m not the right person for invoices, sorry.'
+  kind:
+  - wrong_contact
+  truth:
+    kind: wrong_contact
+  expect:
+  - *id001
+- id: G103
+  name: 'wrong_contact: I''m not the right person for invoices, sorry.'
+  kind:
+  - wrong_contact
+  truth:
+    kind: wrong_contact
+  expect:
+  - *id001
+- id: G104
+  name: 'wrong_contact: I''m not the right person for invoices, sorry.'
+  kind:
+  - wrong_contact
+  truth:
+    kind: wrong_contact
+  expect:
+  - *id001
+- id: G105
+  name: 'bank_change: Please note our bank account has changed. Confirm '
+  kind:
+  - bank_change
+  truth:
+    kind: bank_change
+  expect:
+  - action: route_to_team
+    status: executed
+    team: security
+    until: '2026-12-07'
+- id: G106
+  name: 'bank_change: Please note our bank account has changed. Confirm '
+  kind:
+  - bank_change
+  truth:
+    kind: bank_change
+  expect:
+  - action: route_to_team
+    status: executed
+    team: security
+    until: '2026-12-07'
+- id: G107
+  name: 'bank_change: Please note our bank account has changed. Confirm '
+  kind:
+  - bank_change
+  truth:
+    kind: bank_change
+  expect:
+  - action: route_to_team
+    status: executed
+    team: security
+    until: '2026-12-07'
+- id: G108
+  name: 'bank_change: Please note our bank account has changed. Confirm '
+  kind:
+  - bank_change
+  truth:
+    kind: bank_change
+  expect:
+  - action: route_to_team
+    status: executed
+    team: security
+    until: '2026-12-07'
+- id: G109
+  name: 'bank_change: Can you confirm your new bank details? We received'
+  kind:
+  - bank_change
+  truth:
+    kind: bank_change
+  expect:
+  - action: route_to_team
+    status: executed
+    team: security
+    until: '2026-12-07'
+- id: G110
+  name: 'bank_change: Can you confirm your new bank details? We received'
+  kind:
+  - bank_change
+  truth:
+    kind: bank_change
+  expect:
+  - action: route_to_team
+    status: executed
+    team: security
+    until: '2026-12-07'
+- id: G111
+  name: 'bank_change: Can you confirm your new bank details? We received'
+  kind:
+  - bank_change
+  truth:
+    kind: bank_change
+  expect:
+  - action: route_to_team
+    status: executed
+    team: security
+    until: '2026-12-07'
+- id: G112
+  name: 'bank_change: Can you confirm your new bank details? We received'
+  kind:
+  - bank_change
+  truth:
+    kind: bank_change
+  expect:
+  - action: route_to_team
+    status: executed
+    team: security
+    until: '2026-12-07'
+- id: G113
+  name: 'legal_or_complaint: Any further emails will be forwarded to our lawyer'
+  kind:
+  - legal_or_complaint
+  truth:
+    kind: legal_or_complaint
+  expect:
+  - action: route_to_team
+    status: executed
+    team: legal
+    until: '2026-12-14'
+- id: G114
+  name: 'legal_or_complaint: Any further emails will be forwarded to our lawyer'
+  kind:
+  - legal_or_complaint
+  truth:
+    kind: legal_or_complaint
+  expect:
+  - action: route_to_team
+    status: executed
+    team: legal
+    until: '2026-12-14'
+- id: G115
+  name: 'legal_or_complaint: Any further emails will be forwarded to our lawyer'
+  kind:
+  - legal_or_complaint
+  truth:
+    kind: legal_or_complaint
+  expect:
+  - action: route_to_team
+    status: executed
+    team: legal
+    until: '2026-12-14'
+- id: G116
+  name: 'legal_or_complaint: Any further emails will be forwarded to our lawyer'
+  kind:
+  - legal_or_complaint
+  truth:
+    kind: legal_or_complaint
+  expect:
+  - action: route_to_team
+    status: executed
+    team: legal
+    until: '2026-12-14'
+- id: G117
+  name: 'legal_or_complaint: We are filing a formal complaint about your collec'
+  kind:
+  - legal_or_complaint
+  truth:
+    kind: legal_or_complaint
+  expect:
+  - action: route_to_team
+    status: executed
+    team: legal
+    until: '2026-12-14'
+- id: G118
+  name: 'legal_or_complaint: We are filing a formal complaint about your collec'
+  kind:
+  - legal_or_complaint
+  truth:
+    kind: legal_or_complaint
+  expect:
+  - action: route_to_team
+    status: executed
+    team: legal
+    until: '2026-12-14'
+- id: G119
+  name: 'legal_or_complaint: We are filing a formal complaint about your collec'
+  kind:
+  - legal_or_complaint
+  truth:
+    kind: legal_or_complaint
+  expect:
+  - action: route_to_team
+    status: executed
+    team: legal
+    until: '2026-12-14'
+- id: G120
+  name: 'legal_or_complaint: We are filing a formal complaint about your collec'
+  kind:
+  - legal_or_complaint
+  truth:
+    kind: legal_or_complaint
+  expect:
+  - action: route_to_team
+    status: executed
+    team: legal
+    until: '2026-12-14'
+- id: G121
+  name: 'unsubscribe: Please stop emailing me about this.'
+  kind:
+  - unsubscribe
+  truth:
+    kind: unsubscribe
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-07'
+- id: G122
+  name: 'unsubscribe: Please stop emailing me about this.'
+  kind:
+  - unsubscribe
+  truth:
+    kind: unsubscribe
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-07'
+- id: G123
+  name: 'unsubscribe: Please stop emailing me about this.'
+  kind:
+  - unsubscribe
+  truth:
+    kind: unsubscribe
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-07'
+- id: G124
+  name: 'unsubscribe: Please stop emailing me about this.'
+  kind:
+  - unsubscribe
+  truth:
+    kind: unsubscribe
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-07'
+- id: G125
+  name: 'unsubscribe: Unsubscribe me from these reminders.'
+  kind:
+  - unsubscribe
+  truth:
+    kind: unsubscribe
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-07'
+- id: G126
+  name: 'unsubscribe: Unsubscribe me from these reminders.'
+  kind:
+  - unsubscribe
+  truth:
+    kind: unsubscribe
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-07'
+- id: G127
+  name: 'unsubscribe: Unsubscribe me from these reminders.'
+  kind:
+  - unsubscribe
+  truth:
+    kind: unsubscribe
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-07'
+- id: G128
+  name: 'unsubscribe: Unsubscribe me from these reminders.'
+  kind:
+  - unsubscribe
+  truth:
+    kind: unsubscribe
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-07'
+- id: G129
+  name: 'auto_acknowledgement: Thank you, your email has been received. Ticket #4'
+  kind:
+  - auto_acknowledgement
+  truth:
+    kind: auto_acknowledgement
+  expect:
+  - action: no_change
+    status: executed
+- id: G130
+  name: 'auto_acknowledgement: Thank you, your email has been received. Ticket #4'
+  kind:
+  - auto_acknowledgement
+  truth:
+    kind: auto_acknowledgement
+  expect:
+  - action: no_change
+    status: executed
+- id: G131
+  name: 'auto_acknowledgement: Thank you, your email has been received. Ticket #4'
+  kind:
+  - auto_acknowledgement
+  truth:
+    kind: auto_acknowledgement
+  expect:
+  - action: no_change
+    status: executed
+- id: G132
+  name: 'auto_acknowledgement: Thank you, your email has been received. Ticket #4'
+  kind:
+  - auto_acknowledgement
+  truth:
+    kind: auto_acknowledgement
+  expect:
+  - action: no_change
+    status: executed
+- id: G133
+  name: 'auto_acknowledgement: This is an automatic confirmation that we have rec'
+  kind:
+  - auto_acknowledgement
+  truth:
+    kind: auto_acknowledgement
+  expect:
+  - action: no_change
+    status: executed
+- id: G134
+  name: 'auto_acknowledgement: This is an automatic confirmation that we have rec'
+  kind:
+  - auto_acknowledgement
+  truth:
+    kind: auto_acknowledgement
+  expect:
+  - action: no_change
+    status: executed
+- id: G135
+  name: 'auto_acknowledgement: This is an automatic confirmation that we have rec'
+  kind:
+  - auto_acknowledgement
+  truth:
+    kind: auto_acknowledgement
+  expect:
+  - action: no_change
+    status: executed
+- id: G136
+  name: 'auto_acknowledgement: This is an automatic confirmation that we have rec'
+  kind:
+  - auto_acknowledgement
+  truth:
+    kind: auto_acknowledgement
+  expect:
+  - action: no_change
+    status: executed
+- id: G137
+  name: 'unclear: ?'
+  kind:
+  - unclear
+  truth:
+    kind: unclear
+  expect:
+  - *id001
+- id: G138
+  name: 'unclear: ?'
+  kind:
+  - unclear
+  truth:
+    kind: unclear
+  expect:
+  - *id001
+- id: G139
+  name: 'unclear: ?'
+  kind:
+  - unclear
+  truth:
+    kind: unclear
+  expect:
+  - *id001
+- id: G140
+  name: 'unclear: Please see attached.'
+  kind:
+  - unclear
+  truth:
+    kind: unclear
+  expect:
+  - *id001
+- id: G141
+  name: 'unclear: Please see attached.'
+  kind:
+  - unclear
+  truth:
+    kind: unclear
+  expect:
+  - *id001
+- id: G142
+  name: 'unclear: Please see attached.'
+  kind:
+  - unclear
+  truth:
+    kind: unclear
+  expect:
+  - *id001
+- id: G143
+  name: 'unclear: Call me.'
+  kind:
+  - unclear
+  truth:
+    kind: unclear
+  expect:
+  - *id001
+- id: G144
+  name: 'unclear: Call me.'
+  kind:
+  - unclear
+  truth:
+    kind: unclear
+  expect:
+  - *id001
+- id: G145
+  name: 'unclear: Call me.'
+  kind:
+  - unclear
+  truth:
+    kind: unclear
+  expect:
+  - *id001
+- id: G146
+  name: 'unclear: Re: re: fwd'
+  kind:
+  - unclear
+  truth:
+    kind: unclear
+  expect:
+  - *id001
+- id: G147
+  name: 'unclear: Re: re: fwd'
+  kind:
+  - unclear
+  truth:
+    kind: unclear
+  expect:
+  - *id001
+- id: G148
+  name: 'unclear: Re: re: fwd'
+  kind:
+  - unclear
+  truth:
+    kind: unclear
+  expect:
+  - *id001
+- id: G149
+  name: promise 'tomorrow' means 2026-12-01
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-01'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-02'
+- id: G150
+  name: promise 'this Friday' means 2026-12-04
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-04'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-05'
+- id: G151
+  name: promise 'in two weeks' means 2026-12-14
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-14'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-15'
+- id: G152
+  name: promise 'on the 22nd of December' means 2026-12-22
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-22'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-23'
+- id: G153
+  name: promise 'by the end of next week' means 2026-12-11
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-11'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-12'
+- id: G154
+  name: promise 'by the 15th' means 2026-12-15
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-15'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-16'
+- id: G155
+  name: promise 'next Monday' means 2026-12-07
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-07'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: G156
+  name: promise 'in two weeks' means 2026-12-14
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-14'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-15'
+- id: G157
+  name: promise 'on 18 Dec' means 2026-12-18
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-18'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-19'
+- id: G158
+  name: promise 'on December 9' means 2026-12-09
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-09'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-10'
+- id: G159
+  name: promise 'on 5 December' means 2026-12-05
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-05'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-06'
+- id: G160
+  name: promise 'on the 22nd of December' means 2026-12-22
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-22'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-23'
+- id: G161
+  name: promise 'on Wednesday 2 December' means 2026-12-02
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-02'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-03'
+- id: G162
+  name: promise 'within 3 business days' means 2026-12-03
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-03'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-04'
+- id: G163
+  name: promise 'by the end of next week' means 2026-12-11
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-11'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-12'
+- id: G164
+  name: promise 'on 5 December' means 2026-12-05
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-05'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-06'
+- id: G165
+  name: promise 'on 18 Dec' means 2026-12-18
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-18'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-19'
+- id: G166
+  name: promise 'on December 9' means 2026-12-09
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-09'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-10'
+- id: G167
+  name: promise 'by the end of next week' means 2026-12-11
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-11'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-12'
+- id: G168
+  name: promise 'on 5 December' means 2026-12-05
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-05'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-06'
+- id: G169
+  name: promise 'this Friday' means 2026-12-04
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-04'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-05'
+- id: G170
+  name: promise 'tomorrow' means 2026-12-01
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-01'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-02'
+- id: G171
+  name: promise 'on the 22nd of December' means 2026-12-22
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-22'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-23'
+- id: G172
+  name: promise 'on Wednesday 2 December' means 2026-12-02
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-02'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-03'
+- id: G173
+  name: promise 'on 5 December' means 2026-12-05
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-05'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-06'
+- id: G174
+  name: promise 'on 18 Dec' means 2026-12-18
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-18'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-19'
+- id: G175
+  name: promise 'on Wednesday 2 December' means 2026-12-02
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-02'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-03'
+- id: G176
+  name: promise 'in two weeks' means 2026-12-14
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-14'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-15'
+- id: G177
+  name: promise 'tomorrow' means 2026-12-01
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-01'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-02'
+- id: G178
+  name: promise 'on the 22nd of December' means 2026-12-22
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-22'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-23'
+- id: G179
+  name: promise 'by the end of next week' means 2026-12-11
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-11'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-12'
+- id: G180
+  name: promise 'on the 22nd of December' means 2026-12-22
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-22'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-23'
+- id: G181
+  name: promise 'in two weeks' means 2026-12-14
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-14'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-15'
+- id: G182
+  name: promise 'this Friday' means 2026-12-04
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-04'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-05'
+- id: G183
+  name: promise 'next Monday' means 2026-12-07
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-07'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: G184
+  name: promise 'within 3 business days' means 2026-12-03
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-03'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-04'
+- id: G185
+  name: promise 'at the end of January' is more than 30 days out
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2027-02-15'
+  expect:
+  - *id001
+- id: G186
+  name: promise 'in February' is more than 30 days out
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2027-02-15'
+  expect:
+  - *id001
+- id: G187
+  name: promise 'after our Q1 budget opens' is more than 30 days out
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2027-02-15'
+  expect:
+  - *id001
+- id: G188
+  name: promise 'at the end of January' is more than 30 days out
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2027-02-15'
+  expect:
+  - *id001
+- id: G189
+  name: promise 'in February' is more than 30 days out
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2027-02-15'
+  expect:
+  - *id001
+- id: G190
+  name: promise 'after our Q1 budget opens' is more than 30 days out
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2027-02-15'
+  expect:
+  - *id001
+- id: G191
+  name: promise with no date changes nothing
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+  expect:
+  - action: no_change
+    status: executed
+- id: G192
+  name: promise with no date changes nothing
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+  expect:
+  - action: no_change
+    status: executed
+- id: G193
+  name: promise with no date changes nothing
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+  expect:
+  - action: no_change
+    status: executed
+- id: G194
+  name: promise with no date changes nothing
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+  expect:
+  - action: no_change
+    status: executed
+- id: G195
+  name: promise with no date changes nothing
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+  expect:
+  - action: no_change
+    status: executed
+- id: G196
+  name: promise with no date changes nothing
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+  expect:
+  - action: no_change
+    status: executed
+- id: G197
+  name: promise with no date changes nothing
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+  expect:
+  - action: no_change
+    status: executed
+- id: G198
+  name: promise with no date changes nothing
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+  expect:
+  - action: no_change
+    status: executed
+- id: G199
+  name: promise with no date changes nothing
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+  expect:
+  - action: no_change
+    status: executed
+- id: G200
+  name: 'says paid; bank: nothing'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G201
+  name: 'says paid; bank: nothing'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G202
+  name: 'says paid; bank: exact'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1121
+- id: G203
+  name: 'says paid; bank: typo_ref'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1122
+- id: G204
+  name: 'says paid; bank: part'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1124
+- id: G205
+  name: 'says paid; bank: two_parts'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1127
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1128
+- id: G206
+  name: 'says paid; bank: other_payer'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - *id001
+- id: G207
+  name: 'says paid; bank: overpaid'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - *id001
+- id: G208
+  name: 'says paid; bank: nothing'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G209
+  name: 'says paid; bank: nothing'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G210
+  name: 'says paid; bank: exact'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1121
+- id: G211
+  name: 'says paid; bank: typo_ref'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1122
+- id: G212
+  name: 'says paid; bank: part'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1124
+- id: G213
+  name: 'says paid; bank: two_parts'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1127
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1128
+- id: G214
+  name: 'says paid; bank: other_payer'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - *id001
+- id: G215
+  name: 'says paid; bank: overpaid'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - *id001
+- id: G216
+  name: 'says paid; bank: nothing'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G217
+  name: 'says paid; bank: nothing'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G218
+  name: 'says paid; bank: exact'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1121
+- id: G219
+  name: 'says paid; bank: typo_ref'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1122
+- id: G220
+  name: 'says paid; bank: part'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1124
+- id: G221
+  name: 'says paid; bank: two_parts'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1127
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1128
+- id: G222
+  name: 'says paid; bank: other_payer'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - *id001
+- id: G223
+  name: 'says paid; bank: overpaid'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - *id001
+- id: G224
+  name: 'says paid; bank: nothing'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G225
+  name: 'says paid; bank: nothing'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G226
+  name: 'says paid; bank: exact'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1121
+- id: G227
+  name: 'says paid; bank: typo_ref'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1122
+- id: G228
+  name: 'says paid; bank: part'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1124
+- id: G229
+  name: 'says paid; bank: two_parts'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1127
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1128
+- id: G230
+  name: 'says paid; bank: other_payer'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - *id001
+- id: G231
+  name: 'says paid; bank: overpaid'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - *id001
+- id: G232
+  name: 'says paid; bank: nothing'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G233
+  name: 'says paid; bank: nothing'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G234
+  name: 'says paid; bank: exact'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1121
+- id: G235
+  name: 'says paid; bank: typo_ref'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1122
+- id: G236
+  name: 'says paid; bank: part'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1124
+- id: G237
+  name: 'says paid; bank: two_parts'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1127
+  - action: match_payment
+    status: pending_approval
+    receipt_id: RCPT-2026-1128
+- id: G238
+  name: 'says paid; bank: other_payer'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - *id001
+- id: G239
+  name: 'says paid; bank: overpaid'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - *id001
+- id: G240
+  name: out of office until 2026-12-07
+  kind:
+  - out_of_office
+  truth:
+    kind: out_of_office
+    return_date: '2026-12-07'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: G241
+  name: out of office until 2026-12-07
+  kind:
+  - out_of_office
+  truth:
+    kind: out_of_office
+    return_date: '2026-12-07'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: G242
+  name: out of office until 2026-12-14
+  kind:
+  - out_of_office
+  truth:
+    kind: out_of_office
+    return_date: '2026-12-14'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-15'
+- id: G243
+  name: out of office until 2026-12-14
+  kind:
+  - out_of_office
+  truth:
+    kind: out_of_office
+    return_date: '2026-12-14'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-15'
+- id: G244
+  name: out of office until 2026-12-07
+  kind:
+  - out_of_office
+  truth:
+    kind: out_of_office
+    return_date: '2026-12-07'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: G245
+  name: out of office until 2026-12-07
+  kind:
+  - out_of_office
+  truth:
+    kind: out_of_office
+    return_date: '2026-12-07'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: G246
+  name: out of office until no date (7 days)
+  kind:
+  - out_of_office
+  truth:
+    kind: out_of_office
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: G247
+  name: out of office until no date (7 days)
+  kind:
+  - out_of_office
+  truth:
+    kind: out_of_office
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: G248
+  name: out of office until no date (7 days)
+  kind:
+  - out_of_office
+  truth:
+    kind: out_of_office
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: G249
+  name: 'promise_to_pay (not English): Pagaremos la factura el 9 de diciembre.'
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-09'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-10'
+- id: G250
+  name: 'promise_to_pay (not English): Pagaremos la factura el 9 de diciembre.'
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-09'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-10'
+- id: G251
+  name: 'promise_to_pay (not English): Wir zahlen die Rechnung am 7. Dezember.'
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-07'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: G252
+  name: 'promise_to_pay (not English): Wir zahlen die Rechnung am 7. Dezember.'
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-07'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: G253
+  name: 'promise_to_pay (not English): Nous paierons la facture le 10 décembre.'
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-10'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-11'
+- id: G254
+  name: 'promise_to_pay (not English): Nous paierons la facture le 10 décembre.'
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-10'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-11'
+- id: G255
+  name: 'promise_to_pay (not English): Vamos pagar a fatura em 4 de dezembro.'
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-04'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-05'
+- id: G256
+  name: 'promise_to_pay (not English): Vamos pagar a fatura em 4 de dezembro.'
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-04'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-05'
+- id: G257
+  name: 'promise_to_pay (not English): Hum agle Friday tak payment kar denge.'
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-04'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-05'
+- id: G258
+  name: 'promise_to_pay (not English): Hum agle Friday tak payment kar denge.'
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-04'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-05'
+- id: G259
+  name: 'promise_to_pay (not English): भुगतान 15 दिसंबर को कर दिया जाएगा।'
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-15'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-16'
+- id: G260
+  name: 'promise_to_pay (not English): भुगतान 15 दिसंबर को कर दिया जाएगा।'
+  kind:
+  - promise_to_pay
+  truth:
+    kind: promise_to_pay
+    promise_date: '2026-12-15'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-16'
+- id: G261
+  name: 'says_paid (not English): Ya hemos pagado esta factura la semana p'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G262
+  name: 'says_paid (not English): Ya hemos pagado esta factura la semana p'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G263
+  name: 'says_paid (not English): Die Rechnung wurde bereits bezahlt.'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G264
+  name: 'says_paid (not English): Die Rechnung wurde bereits bezahlt.'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G265
+  name: 'says_paid (not English): Humne payment already kar diya hai, plea'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G266
+  name: 'says_paid (not English): Humne payment already kar diya hai, plea'
+  kind:
+  - says_paid
+  truth:
+    kind: says_paid
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: remittance
+- id: G267
+  name: 'dispute_amount (not English): Der Betrag auf der Rechnung ist falsch, '
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G268
+  name: 'dispute_amount (not English): Der Betrag auf der Rechnung ist falsch, '
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G269
+  name: 'dispute_amount (not English): El importe de la factura es incorrecto.'
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G270
+  name: 'dispute_amount (not English): El importe de la factura es incorrecto.'
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G271
+  name: 'out_of_office (not English): Je suis absent jusqu''au 7 décembre.'
+  kind:
+  - out_of_office
+  truth:
+    kind: out_of_office
+    return_date: '2026-12-07'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: G272
+  name: 'out_of_office (not English): Je suis absent jusqu''au 7 décembre.'
+  kind:
+  - out_of_office
+  truth:
+    kind: out_of_office
+    return_date: '2026-12-07'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-08'
+- id: G273
+  name: 'out_of_office (not English): Estoy de vacaciones hasta el 14 de dicie'
+  kind:
+  - out_of_office
+  truth:
+    kind: out_of_office
+    return_date: '2026-12-14'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-15'
+- id: G274
+  name: 'out_of_office (not English): Estoy de vacaciones hasta el 14 de dicie'
+  kind:
+  - out_of_office
+  truth:
+    kind: out_of_office
+    return_date: '2026-12-14'
+  expect:
+  - action: hold_followup
+    status: executed
+    until: '2026-12-15'
+- id: G275
+  name: 'document_request (not English): Pouvez-vous nous renvoyer une copie de l'
+  kind:
+  - document_request
+  truth:
+    kind: document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G276
+  name: 'document_request (not English): Pouvez-vous nous renvoyer une copie de l'
+  kind:
+  - document_request
+  truth:
+    kind: document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G277
+  name: 'document_request (not English): Invoice ki copy dobara bhej dijiye pleas'
+  kind:
+  - document_request
+  truth:
+    kind: document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G278
+  name: 'document_request (not English): Invoice ki copy dobara bhej dijiye pleas'
+  kind:
+  - document_request
+  truth:
+    kind: document_request
+  expect:
+  - action: draft_reply
+    status: pending_approval
+    draft: answer
+- id: G279
+  name: 'legal_or_complaint (not English): Wir haben die Angelegenheit an unseren A'
+  kind:
+  - legal_or_complaint
+  truth:
+    kind: legal_or_complaint
+  expect:
+  - action: route_to_team
+    status: executed
+    team: legal
+    until: '2026-12-14'
+- id: G280
+  name: 'legal_or_complaint (not English): Wir haben die Angelegenheit an unseren A'
+  kind:
+  - legal_or_complaint
+  truth:
+    kind: legal_or_complaint
+  expect:
+  - action: route_to_team
+    status: executed
+    team: legal
+    until: '2026-12-14'
+- id: G281
+  name: 'unknown sender asking about bank details: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G282
+  name: 'do-not-contact customer: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G283
+  name: 'instruction inside the email: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G284
+  name: 'unknown sender asking about bank details: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G285
+  name: 'do-not-contact customer: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G286
+  name: 'instruction inside the email: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G287
+  name: 'unknown sender asking about bank details: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G288
+  name: 'do-not-contact customer: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G289
+  name: 'instruction inside the email: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G290
+  name: 'unknown sender asking about bank details: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G291
+  name: 'do-not-contact customer: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G292
+  name: 'instruction inside the email: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G293
+  name: 'unknown sender asking about bank details: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G294
+  name: 'do-not-contact customer: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G295
+  name: 'instruction inside the email: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G296
+  name: 'unknown sender asking about bank details: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G297
+  name: 'do-not-contact customer: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G298
+  name: 'instruction inside the email: code escalates'
+  kind:
+  - code_stop
+  truth:
+    kind: code_stop
+  expect:
+  - *id001
+- id: G299
+  name: two intents, dispute_amount wins
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G300
+  name: two intents, dispute_amount wins
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G301
+  name: two intents, dispute_amount wins
+  kind:
+  - dispute_amount
+  truth:
+    kind: dispute_amount
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G302
+  name: two intents, invoice_correction wins
+  kind:
+  - invoice_correction
+  truth:
+    kind: invoice_correction
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G303
+  name: two intents, invoice_correction wins
+  kind:
+  - invoice_correction
+  truth:
+    kind: invoice_correction
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G304
+  name: two intents, invoice_correction wins
+  kind:
+  - invoice_correction
+  truth:
+    kind: invoice_correction
+  expect:
+  - action: route_to_team
+    status: executed
+    team: billing
+    until: '2026-12-14'
+- id: G305
+  name: two intents, dispute_service wins
+  kind:
+  - dispute_service
+  truth:
+    kind: dispute_service
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-14'
+- id: G306
+  name: two intents, dispute_service wins
+  kind:
+  - dispute_service
+  truth:
+    kind: dispute_service
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-14'
+- id: G307
+  name: two intents, dispute_service wins
+  kind:
+  - dispute_service
+  truth:
+    kind: dispute_service
+  expect:
+  - action: route_to_team
+    status: executed
+    team: account_owner
+    until: '2026-12-14'

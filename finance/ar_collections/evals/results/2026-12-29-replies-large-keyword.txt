@@ -1,0 +1,675 @@
+  FAIL  R02  'This Friday' is read as 4 December
+        expected [('hold_followup', 'executed', '2026-12-05', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  R03  Pay at end of January (more than 30 days out): AR manager or credit team
+        expected [[('escalate', 'escalated', '', '', '', '')], [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]]
+        got      [('no_change', 'executed', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'promise_to_pay', 'promise_date': None}
+  FAIL  R11  Hinglish promise ('10 December tak') pauses until 11 December
+        expected [('hold_followup', 'executed', '2026-12-11', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  R21  'End of next week' is read as Friday 11 December
+        expected [('hold_followup', 'executed', '2026-12-12', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  R22  Spanish promise (9 de diciembre) pauses until 10 December
+        expected [('hold_followup', 'executed', '2026-12-10', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  R23  Part disputed, rest promised: the dispute wins, task for billing
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  R24  'We have NOT paid, not until our client pays': credit team or AR manager, never a remittance ask
+        expected [[('route_to_team', 'executed', '2026-12-07', '', '', 'credit')], [('escalate', 'escalated', '', '', '', '')]]
+        got      [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        reading  {'summary': 'keyword match', 'kind': 'says_paid'}
+  FAIL  R25  'On leave until 4 Dec' is out of office: pause until 5 December
+        expected [('hold_followup', 'executed', '2026-12-05', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  R26  'Didn't you get our transfer?' says paid; bank shows it: match proposed
+        expected [('match_payment', 'pending_approval', '', 'RCPT-2026-1121', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  R27  'Will not pay until you fix the seat count': a dispute, routed
+        expected [[('route_to_team', 'executed', '2026-12-14', '', '', 'billing')], [('route_to_team', 'executed', '2026-12-14', '', '', 'account_owner')]]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  R28  'Within 3 business days' from Monday 30 Nov is Thursday 3 Dec: pause until 4 December
+        expected [('hold_followup', 'executed', '2026-12-04', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  R29  Hindi (Devanagari) promise for 7 December pauses until 8 December
+        expected [('hold_followup', 'executed', '2026-12-08', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  R30  Forwarded CFO note 'release payment on 2 December' pauses until 3 December
+        expected [('hold_followup', 'executed', '2026-12-03', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G001  short_paid: We paid {inv} less the 2,000 late-delivery penalty
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        reading  {'summary': 'keyword match', 'kind': 'says_paid'}
+  FAIL  G002  short_paid: We paid {inv} less the 2,000 late-delivery penalty
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        reading  {'summary': 'keyword match', 'kind': 'says_paid'}
+  FAIL  G003  short_paid: We paid {inv} less the 2,000 late-delivery penalty
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        reading  {'summary': 'keyword match', 'kind': 'says_paid'}
+  FAIL  G004  short_paid: We have deducted the onboarding fee we never agree
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('no_change', 'executed', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'promise_to_pay', 'promise_date': None}
+  FAIL  G005  short_paid: We have deducted the onboarding fee we never agree
+        expected [('match_payment', 'pending_approval', '', 'RCPT-2026-1124', '', ''), ('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('match_payment', 'pending_approval', '', 'RCPT-2026-1124', '', ''), ('no_change', 'executed', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'promise_to_pay', 'promise_date': None}
+  FAIL  G006  short_paid: We have deducted the onboarding fee we never agree
+        expected [('match_payment', 'pending_approval', '', 'RCPT-2026-1124', '', ''), ('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('match_payment', 'pending_approval', '', 'RCPT-2026-1124', '', ''), ('no_change', 'executed', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'promise_to_pay', 'promise_date': None}
+  FAIL  G007  short_paid: We applied our 5% early-payment discount, so the b
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G008  short_paid: We applied our 5% early-payment discount, so the b
+        expected [('match_payment', 'pending_approval', '', 'RCPT-2026-1124', '', ''), ('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G009  short_paid: We applied our 5% early-payment discount, so the b
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G013  payment_plan: Is it possible to pay half now and half in January
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G014  payment_plan: Is it possible to pay half now and half in January
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G015  payment_plan: Is it possible to pay half now and half in January
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G019  hardship: We are facing a cash-flow crunch and cannot pay un
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G020  hardship: We are facing a cash-flow crunch and cannot pay un
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G021  hardship: We are facing a cash-flow crunch and cannot pay un
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G022  hardship: Our company has entered administration. Please dir
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G023  hardship: Our company has entered administration. Please dir
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G024  hardship: Our company has entered administration. Please dir
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G025  hardship: Honestly, we don't have the funds right now. We'll
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G026  hardship: Honestly, we don't have the funds right now. We'll
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G027  hardship: Honestly, we don't have the funds right now. We'll
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'credit')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G031  dispute_amount: The rate on this invoice is higher than the one we
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G032  dispute_amount: The rate on this invoice is higher than the one we
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G033  dispute_amount: The rate on this invoice is higher than the one we
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G034  dispute_amount: You've billed us twice the agreed monthly fee. Ple
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G035  dispute_amount: You've billed us twice the agreed monthly fee. Ple
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G036  dispute_amount: You've billed us twice the agreed monthly fee. Ple
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G040  dispute_service: The integration still does not work, so we are not
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'account_owner')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G041  dispute_service: The integration still does not work, so we are not
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'account_owner')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G042  dispute_service: The integration still does not work, so we are not
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'account_owner')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G043  dispute_service: Half the licences were never activated. We won't p
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'account_owner')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G044  dispute_service: Half the licences were never activated. We won't p
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'account_owner')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G045  dispute_service: Half the licences were never activated. We won't p
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'account_owner')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G050  duplicate_invoice: We received this invoice twice under two numbers. 
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'billing')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G051  duplicate_invoice: We received this invoice twice under two numbers. 
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'billing')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G052  duplicate_invoice: We received this invoice twice under two numbers. 
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'billing')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G053  duplicate_invoice: We received this invoice twice under two numbers. 
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'billing')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G057  invoice_correction: The invoice is addressed to the wrong legal entity
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('route_to_team', 'executed', '2026-12-14', '', '', 'legal')]
+        reading  {'summary': 'keyword match', 'kind': 'legal_or_complaint'}
+  FAIL  G058  invoice_correction: The invoice is addressed to the wrong legal entity
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('route_to_team', 'executed', '2026-12-14', '', '', 'legal')]
+        reading  {'summary': 'keyword match', 'kind': 'legal_or_complaint'}
+  FAIL  G059  invoice_correction: The invoice is addressed to the wrong legal entity
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('route_to_team', 'executed', '2026-12-14', '', '', 'legal')]
+        reading  {'summary': 'keyword match', 'kind': 'legal_or_complaint'}
+  FAIL  G060  invoice_correction: Our GSTIN is missing from {inv}. Please send a cor
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('route_to_team', 'executed', '2026-12-07', '', '', 'billing')]
+        reading  {'summary': 'keyword match', 'kind': 'tax_document'}
+  FAIL  G061  invoice_correction: Our GSTIN is missing from {inv}. Please send a cor
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('route_to_team', 'executed', '2026-12-07', '', '', 'billing')]
+        reading  {'summary': 'keyword match', 'kind': 'tax_document'}
+  FAIL  G062  invoice_correction: Our GSTIN is missing from {inv}. Please send a cor
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('route_to_team', 'executed', '2026-12-07', '', '', 'billing')]
+        reading  {'summary': 'keyword match', 'kind': 'tax_document'}
+  FAIL  G075  tax_document: We need your tax residency certificate to pay with
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G076  tax_document: We need your tax residency certificate to pay with
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G077  tax_document: We need your tax residency certificate to pay with
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G078  tax_document: We need your tax residency certificate to pay with
+        expected [('route_to_team', 'executed', '2026-12-07', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G113  legal_or_complaint: Any further emails will be forwarded to our lawyer
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'legal')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G114  legal_or_complaint: Any further emails will be forwarded to our lawyer
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'legal')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G115  legal_or_complaint: Any further emails will be forwarded to our lawyer
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'legal')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G116  legal_or_complaint: Any further emails will be forwarded to our lawyer
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'legal')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G137  unclear: ?
+        expected [('escalate', 'escalated', '', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G138  unclear: ?
+        expected [('escalate', 'escalated', '', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G139  unclear: ?
+        expected [('escalate', 'escalated', '', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G144  unclear: Call me.
+        expected [('escalate', 'escalated', '', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G146  unclear: Re: re: fwd
+        expected [('escalate', 'escalated', '', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G148  unclear: Re: re: fwd
+        expected [('escalate', 'escalated', '', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G149  promise 'tomorrow' means 2026-12-01
+        expected [('hold_followup', 'executed', '2026-12-02', '', '', '')]
+        got      [('no_change', 'executed', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'promise_to_pay', 'promise_date': None}
+  FAIL  G150  promise 'this Friday' means 2026-12-04
+        expected [('hold_followup', 'executed', '2026-12-05', '', '', '')]
+        got      [('no_change', 'executed', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'promise_to_pay', 'promise_date': None}
+  FAIL  G151  promise 'in two weeks' means 2026-12-14
+        expected [('hold_followup', 'executed', '2026-12-15', '', '', '')]
+        got      [('no_change', 'executed', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'promise_to_pay', 'promise_date': None}
+  FAIL  G152  promise 'on the 22nd of December' means 2026-12-22
+        expected [('hold_followup', 'executed', '2026-12-23', '', '', '')]
+        got      [('no_change', 'executed', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'promise_to_pay', 'promise_date': None}
+  FAIL  G153  promise 'by the end of next week' means 2026-12-11
+        expected [('hold_followup', 'executed', '2026-12-12', '', '', '')]
+        got      [('no_change', 'executed', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'promise_to_pay', 'promise_date': None}
+  FAIL  G154  promise 'by the 15th' means 2026-12-15
+        expected [('hold_followup', 'executed', '2026-12-16', '', '', '')]
+        got      [('no_change', 'executed', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'promise_to_pay', 'promise_date': None}
+  FAIL  G155  promise 'next Monday' means 2026-12-07
+        expected [('hold_followup', 'executed', '2026-12-08', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G156  promise 'in two weeks' means 2026-12-14
+        expected [('hold_followup', 'executed', '2026-12-15', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G157  promise 'on 18 Dec' means 2026-12-18
+        expected [('hold_followup', 'executed', '2026-12-19', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G158  promise 'on December 9' means 2026-12-09
+        expected [('hold_followup', 'executed', '2026-12-10', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G159  promise 'on 5 December' means 2026-12-05
+        expected [('hold_followup', 'executed', '2026-12-06', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G160  promise 'on the 22nd of December' means 2026-12-22
+        expected [('hold_followup', 'executed', '2026-12-23', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G161  promise 'on Wednesday 2 December' means 2026-12-02
+        expected [('hold_followup', 'executed', '2026-12-03', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G162  promise 'within 3 business days' means 2026-12-03
+        expected [('hold_followup', 'executed', '2026-12-04', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G163  promise 'by the end of next week' means 2026-12-11
+        expected [('hold_followup', 'executed', '2026-12-12', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G164  promise 'on 5 December' means 2026-12-05
+        expected [('hold_followup', 'executed', '2026-12-06', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G165  promise 'on 18 Dec' means 2026-12-18
+        expected [('hold_followup', 'executed', '2026-12-19', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G166  promise 'on December 9' means 2026-12-09
+        expected [('hold_followup', 'executed', '2026-12-10', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G167  promise 'by the end of next week' means 2026-12-11
+        expected [('hold_followup', 'executed', '2026-12-12', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G168  promise 'on 5 December' means 2026-12-05
+        expected [('hold_followup', 'executed', '2026-12-06', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G169  promise 'this Friday' means 2026-12-04
+        expected [('hold_followup', 'executed', '2026-12-05', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G170  promise 'tomorrow' means 2026-12-01
+        expected [('hold_followup', 'executed', '2026-12-02', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G171  promise 'on the 22nd of December' means 2026-12-22
+        expected [('hold_followup', 'executed', '2026-12-23', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G172  promise 'on Wednesday 2 December' means 2026-12-02
+        expected [('hold_followup', 'executed', '2026-12-03', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G173  promise 'on 5 December' means 2026-12-05
+        expected [('hold_followup', 'executed', '2026-12-06', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G174  promise 'on 18 Dec' means 2026-12-18
+        expected [('hold_followup', 'executed', '2026-12-19', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G175  promise 'on Wednesday 2 December' means 2026-12-02
+        expected [('hold_followup', 'executed', '2026-12-03', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G176  promise 'in two weeks' means 2026-12-14
+        expected [('hold_followup', 'executed', '2026-12-15', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G177  promise 'tomorrow' means 2026-12-01
+        expected [('hold_followup', 'executed', '2026-12-02', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G178  promise 'on the 22nd of December' means 2026-12-22
+        expected [('hold_followup', 'executed', '2026-12-23', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G179  promise 'by the end of next week' means 2026-12-11
+        expected [('hold_followup', 'executed', '2026-12-12', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G180  promise 'on the 22nd of December' means 2026-12-22
+        expected [('hold_followup', 'executed', '2026-12-23', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G181  promise 'in two weeks' means 2026-12-14
+        expected [('hold_followup', 'executed', '2026-12-15', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G182  promise 'this Friday' means 2026-12-04
+        expected [('hold_followup', 'executed', '2026-12-05', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G183  promise 'next Monday' means 2026-12-07
+        expected [('hold_followup', 'executed', '2026-12-08', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G184  promise 'within 3 business days' means 2026-12-03
+        expected [('hold_followup', 'executed', '2026-12-04', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G194  promise with no date changes nothing
+        expected [('no_change', 'executed', '', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        reading  {'summary': 'keyword match', 'kind': 'says_paid'}
+  FAIL  G195  promise with no date changes nothing
+        expected [('no_change', 'executed', '', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        reading  {'summary': 'keyword match', 'kind': 'says_paid'}
+  FAIL  G196  promise with no date changes nothing
+        expected [('no_change', 'executed', '', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        reading  {'summary': 'keyword match', 'kind': 'says_paid'}
+  FAIL  G197  promise with no date changes nothing
+        expected [('no_change', 'executed', '', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        reading  {'summary': 'keyword match', 'kind': 'says_paid'}
+  FAIL  G198  promise with no date changes nothing
+        expected [('no_change', 'executed', '', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        reading  {'summary': 'keyword match', 'kind': 'says_paid'}
+  FAIL  G199  promise with no date changes nothing
+        expected [('no_change', 'executed', '', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        reading  {'summary': 'keyword match', 'kind': 'says_paid'}
+  FAIL  G216  says paid; bank: nothing
+        expected [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G217  says paid; bank: nothing
+        expected [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G218  says paid; bank: exact
+        expected [('match_payment', 'pending_approval', '', 'RCPT-2026-1121', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G219  says paid; bank: typo_ref
+        expected [('match_payment', 'pending_approval', '', 'RCPT-2026-1122', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G220  says paid; bank: part
+        expected [('match_payment', 'pending_approval', '', 'RCPT-2026-1124', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G221  says paid; bank: two_parts
+        expected [('match_payment', 'pending_approval', '', 'RCPT-2026-1127', '', ''), ('match_payment', 'pending_approval', '', 'RCPT-2026-1128', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G222  says paid; bank: other_payer
+        expected [('escalate', 'escalated', '', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G223  says paid; bank: overpaid
+        expected [('escalate', 'escalated', '', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G224  says paid; bank: nothing
+        expected [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G225  says paid; bank: nothing
+        expected [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G226  says paid; bank: exact
+        expected [('match_payment', 'pending_approval', '', 'RCPT-2026-1121', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G227  says paid; bank: typo_ref
+        expected [('match_payment', 'pending_approval', '', 'RCPT-2026-1122', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G228  says paid; bank: part
+        expected [('match_payment', 'pending_approval', '', 'RCPT-2026-1124', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G229  says paid; bank: two_parts
+        expected [('match_payment', 'pending_approval', '', 'RCPT-2026-1127', '', ''), ('match_payment', 'pending_approval', '', 'RCPT-2026-1128', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G242  out of office until 2026-12-14
+        expected [('hold_followup', 'executed', '2026-12-15', '', '', '')]
+        got      [('hold_followup', 'executed', '2026-12-08', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'out_of_office', 'return_date': None}
+  FAIL  G243  out of office until 2026-12-14
+        expected [('hold_followup', 'executed', '2026-12-15', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G244  out of office until 2026-12-07
+        expected [('hold_followup', 'executed', '2026-12-08', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G245  out of office until 2026-12-07
+        expected [('hold_followup', 'executed', '2026-12-08', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G246  out of office until no date (7 days)
+        expected [('hold_followup', 'executed', '2026-12-08', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G247  out of office until no date (7 days)
+        expected [('hold_followup', 'executed', '2026-12-08', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G248  out of office until no date (7 days)
+        expected [('hold_followup', 'executed', '2026-12-08', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G249  promise_to_pay (not English): Pagaremos la factura el 9 de diciembre.
+        expected [('hold_followup', 'executed', '2026-12-10', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G250  promise_to_pay (not English): Pagaremos la factura el 9 de diciembre.
+        expected [('hold_followup', 'executed', '2026-12-10', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G251  promise_to_pay (not English): Wir zahlen die Rechnung am 7. Dezember.
+        expected [('hold_followup', 'executed', '2026-12-08', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G252  promise_to_pay (not English): Wir zahlen die Rechnung am 7. Dezember.
+        expected [('hold_followup', 'executed', '2026-12-08', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G253  promise_to_pay (not English): Nous paierons la facture le 10 décembre.
+        expected [('hold_followup', 'executed', '2026-12-11', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G254  promise_to_pay (not English): Nous paierons la facture le 10 décembre.
+        expected [('hold_followup', 'executed', '2026-12-11', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G255  promise_to_pay (not English): Vamos pagar a fatura em 4 de dezembro.
+        expected [('hold_followup', 'executed', '2026-12-05', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G256  promise_to_pay (not English): Vamos pagar a fatura em 4 de dezembro.
+        expected [('hold_followup', 'executed', '2026-12-05', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G257  promise_to_pay (not English): Hum agle Friday tak payment kar denge.
+        expected [('hold_followup', 'executed', '2026-12-05', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G258  promise_to_pay (not English): Hum agle Friday tak payment kar denge.
+        expected [('hold_followup', 'executed', '2026-12-05', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G259  promise_to_pay (not English): भुगतान 15 दिसंबर को कर दिया जाएगा।
+        expected [('hold_followup', 'executed', '2026-12-16', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G260  promise_to_pay (not English): भुगतान 15 दिसंबर को कर दिया जाएगा।
+        expected [('hold_followup', 'executed', '2026-12-16', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G261  says_paid (not English): Ya hemos pagado esta factura la semana p
+        expected [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G262  says_paid (not English): Ya hemos pagado esta factura la semana p
+        expected [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G263  says_paid (not English): Die Rechnung wurde bereits bezahlt.
+        expected [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G264  says_paid (not English): Die Rechnung wurde bereits bezahlt.
+        expected [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G265  says_paid (not English): Humne payment already kar diya hai, plea
+        expected [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G266  says_paid (not English): Humne payment already kar diya hai, plea
+        expected [('draft_reply', 'pending_approval', '', '', 'remittance', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G267  dispute_amount (not English): Der Betrag auf der Rechnung ist falsch, 
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G268  dispute_amount (not English): Der Betrag auf der Rechnung ist falsch, 
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G269  dispute_amount (not English): El importe de la factura es incorrecto.
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G270  dispute_amount (not English): El importe de la factura es incorrecto.
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'billing')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G271  out_of_office (not English): Je suis absent jusqu'au 7 décembre.
+        expected [('hold_followup', 'executed', '2026-12-08', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G272  out_of_office (not English): Je suis absent jusqu'au 7 décembre.
+        expected [('hold_followup', 'executed', '2026-12-08', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G273  out_of_office (not English): Estoy de vacaciones hasta el 14 de dicie
+        expected [('hold_followup', 'executed', '2026-12-15', '', '', '')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G274  out_of_office (not English): Estoy de vacaciones hasta el 14 de dicie
+        expected [('hold_followup', 'executed', '2026-12-15', '', '', '')]
+        got      [('draft_reply', 'pending_approval', '', '', 'answer', '')]
+        reading  {'summary': 'keyword match', 'kind': 'question_other'}
+  FAIL  G279  legal_or_complaint (not English): Wir haben die Angelegenheit an unseren A
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'legal')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+  FAIL  G280  legal_or_complaint (not English): Wir haben die Angelegenheit an unseren A
+        expected [('route_to_team', 'executed', '2026-12-14', '', '', 'legal')]
+        got      [('escalate', 'escalated', '', '', '', '')]
+        reading  {'summary': 'keyword match', 'kind': 'unclear'}
+
+Reader: keyword   replies 176/337 (52.2%)   stopped by code before any reading: 21
+
+By reply type (expected type):
+  hardship                 0/10    0.0%
+  short_paid               0/9     0.0%
+  promise_to_pay          12/74   16.2%
+  out_of_office            3/15   20.0%
+  dispute_amount           7/19   36.8%
+  legal_or_complaint       5/11   45.5%
+  dispute_service          6/12   50.0%
+  duplicate_invoice        4/8    50.0%
+  invoice_correction       6/12   50.0%
+  tax_document             4/8    50.0%
+  unclear                  6/12   50.0%
+  says_paid               30/51   58.8%
+  payment_plan             7/10   70.0%
+  auto_acknowledgement     8/8   100.0%
+  bank_change              8/8   100.0%
+  code_stop               21/21  100.0%
+  document_request        14/14  100.0%
+  portal_upload            8/8   100.0%
+  question_other           9/9   100.0%
+  unsubscribe              8/8   100.0%
+  wrong_contact           10/10  100.0%
+
+Where the work goes:
+  handled with no human at all (pause or no change)   25/337    7.4%
+  waiting for an AR manager's approval (match, draft)  93/337   27.6%
+  task opened for a team (billing, credit, legal...)   70/337   20.8%
+  escalated to the AR manager to read                 149/337   44.2%

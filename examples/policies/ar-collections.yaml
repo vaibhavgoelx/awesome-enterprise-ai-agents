@@ -17,6 +17,8 @@ actions:
     approver_role: ar_manager
   hold_followup:        # pause reminders after a customer reply; internal and reversible
     mode: auto
+  route_to_team:        # open an internal task for billing, credit, legal...; no customer contact
+    mode: auto
   draft_reply:          # any answer to a customer's email waits for a human
     mode: approval
     approver_role: ar_manager

@@ -23,22 +23,50 @@ situations:
 # are flagged and ignored by the policy layer either way.
 note_without_evidence: ask_remi
 
-# Customer replies (see REPLIES_SPEC.md). Remi's AI only reads an email and says what kind
-# of reply it is; this section decides what happens. Allowed actions:
+# Customer replies (see REPLIES_SPEC.md). Remi's AI only reads an email and says which of the
+# 20 reply types below it is; this section decides what happens. It ships with defaults for a
+# mid-size B2B AR team; each customer edits the lines, the teams and the pause lengths.
+#
+# Actions:
 #   hold_until_promise  pause reminders until the day after the promised date (no date: change nothing)
-#   check_bank          look for the payment in the bank: match it for approval, or draft a
-#                       reply asking for remittance proof when there is none
-#   draft_answer        draft an answer to the customer's question; an AR manager approves it
-#   hold_until_return   pause reminders until the day after the person is back
-#   escalate            a human reads it; Remi does nothing else
+#   check_bank          look for the payment: propose a match for approval, or draft a reply asking
+#                       for remittance proof when the bank shows nothing
+#   draft_answer        draft an answer for the AR manager to approve
+#   hold_until_return   pause reminders until the day after the person is back (no date: 7 days)
+#   route               open a task for a team and pause reminders for pause_days
+#                       (also_check_bank: propose any bank match too)
+#   escalate            the AR manager reads it; Remi does nothing else
+#   no_change           nothing to do; normal follow-up continues
 replies:
   max_hold_days: 30
+  # A customer who says they will pay more than max_hold_days from now is asking for new terms.
+  # Whatever kind of reply it reads as (promise, payment plan, cash trouble), the AR manager decides.
+  long_promise: escalate
+  # Key accounts: Remi never drafts to these customers; drafts go to the account owner instead.
+  key_accounts: [CUST-001]
   kinds:
-    promise_to_pay: hold_until_promise
-    says_paid: check_bank
-    dispute: escalate
-    question: draft_answer
-    wrong_contact: escalate
-    out_of_office: hold_until_return
-    payment_plan: escalate
-    unclear: escalate
+    # Paying
+    promise_to_pay:       {action: hold_until_promise}
+    says_paid:            {action: check_bank}
+    short_paid:           {action: route, team: billing, pause_days: 14, also_check_bank: true}
+    payment_plan:         {action: route, team: credit, pause_days: 7}
+    hardship:             {action: route, team: credit, pause_days: 7}
+    # Something is wrong with the invoice
+    dispute_amount:       {action: route, team: billing, pause_days: 14}
+    dispute_service:      {action: route, team: account_owner, pause_days: 14}
+    duplicate_invoice:    {action: route, team: billing, pause_days: 7}
+    invoice_correction:   {action: route, team: billing, pause_days: 14}
+    portal_upload:        {action: route, team: billing, pause_days: 7}
+    tax_document:         {action: route, team: billing, pause_days: 7}
+    # Asking for something
+    document_request:     {action: draft_answer}
+    question_other:       {action: draft_answer}
+    # Who and where
+    wrong_contact:        {action: escalate}
+    out_of_office:        {action: hold_until_return}
+    bank_change:          {action: route, team: security, pause_days: 7}
+    # Relationship
+    legal_or_complaint:   {action: route, team: legal, pause_days: 14}
+    unsubscribe:          {action: route, team: account_owner, pause_days: 7}
+    auto_acknowledgement: {action: no_change}
+    unclear:              {action: escalate}
