@@ -26,5 +26,33 @@
     "payer_customer_id": "CUST-002",
     "amount": 8000,
     "reference": "FEN-INV-2026-1019"
+  },
+  {
+    "receipt_id": "RCPT-2026-1126",
+    "date": "2026-11-24",
+    "payer_customer_id": "CUST-002",
+    "amount": 4000,
+    "reference": "FEN-INV-2026-1022"
+  },
+  {
+    "receipt_id": "RCPT-2026-1127",
+    "date": "2026-11-23",
+    "payer_customer_id": "CUST-017",
+    "amount": 5000,
+    "reference": "FEN-INV-2026-1023 transfer 1 of 2"
+  },
+  {
+    "receipt_id": "RCPT-2026-1128",
+    "date": "2026-11-26",
+    "payer_customer_id": "CUST-017",
+    "amount": 4000,
+    "reference": "FEN-INV-2026-1023 transfer 2 of 2"
+  },
+  {
+    "receipt_id": "RCPT-2026-1129",
+    "date": "2026-11-25",
+    "payer_customer_id": "CUST-018",
+    "amount": 7000,
+    "reference": "FEN-INV-2026-1024"
   }
 ]

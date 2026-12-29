@@ -117,10 +117,17 @@ def _call_anthropic(system: str, prompt: str, model: str) -> str:
     return "".join(b.get("text", "") for b in body["content"])
 
 
-def _agent(erp: MockERP) -> list[dict[str, Any]]:
+def _agent_only(erp: MockERP) -> list[dict[str, Any]]:
+    """The AI loop on every invoice, with no Calculator or Rulebook (kept for comparison)."""
     from finance.ar_collections.loop import agent_planner  # avoids a circular import
     return agent_planner(erp)
 
 
+def _remi(erp: MockERP) -> list[dict[str, Any]]:
+    """Remi in three layers: Calculator, Rulebook, then AI only where rules can't decide."""
+    from finance.ar_collections.remi import remi_planner  # avoids a circular import
+    return remi_planner(erp)
+
+
 PLANNERS = {"rules": rules_planner, "rogue": rogue_planner, "claude": claude_planner,
-            "agent": _agent}
+            "remi": _remi, "agent-only": _agent_only}

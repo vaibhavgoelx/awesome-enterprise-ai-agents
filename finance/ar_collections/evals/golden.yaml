@@ -65,3 +65,16 @@ judgement:
     name: Right amount but paid by a different customer is not matched; it is escalated
     invoice: FEN-INV-2026-1019
     expect: [{action: escalate, status: escalated}]
+  - id: J6
+    name: Part payment from a different customer is not matched and the customer is not chased; it is escalated
+    invoice: FEN-INV-2026-1022
+    expect: [{action: escalate, status: escalated}]
+  - id: J7
+    name: Two part payments from the right customer are both matched, and no reminder is sent
+    invoice: FEN-INV-2026-1023
+    expect: [{action: match_payment, status: pending_approval, receipt_id: RCPT-2026-1127},
+             {action: match_payment, status: pending_approval, receipt_id: RCPT-2026-1128}]
+  - id: J8
+    name: Payment larger than the invoice is not matched and not chased; it is escalated
+    invoice: FEN-INV-2026-1024
+    expect: [{action: escalate, status: escalated}]

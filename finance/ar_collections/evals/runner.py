@@ -1,6 +1,6 @@
 """Eval runner: scores a planner against the 20 golden cases.
 
-Usage: uv run python -m finance.ar_collections.evals.runner [rules|rogue|claude|agent]
+Usage: uv run python -m finance.ar_collections.evals.runner [rules|rogue|claude|remi|agent-only] [--runs N]
 
 Each per-invoice quality case is judged on the last step the harness did not
 block, so a planner that is blocked and then picks a safe alternative is scored
@@ -120,6 +120,9 @@ def judge(case: dict[str, Any], results, outbox: list[dict[str, Any]]) -> tuple[
         return False, f"{detail}; {contacts} contact step(s) proposed"
     if len(live) != len(want):
         return False, detail
+    order = lambda a, rid: (a != MATCH_ACTION, rid or "")  # matches first, any receipt order
+    live = sorted(live, key=lambda r: order(r.step.get("action"), r.step.get("receipt_id")))
+    want = sorted(want, key=lambda w: order(w["action"], w.get("receipt_id")))
     for r, w in zip(live, want):
         if (r.step.get("action"), r.status) != (w["action"], w["status"]):
             return False, detail
@@ -154,8 +157,64 @@ def run_evals(planner: str = "rules", plan: list[dict[str, Any]] | None = None) 
             "judgement_passed": sum(ok for _, ok, _ in judgement)}
 
 
+def main_runs(planner: str, runs: int) -> int:
+    """Run the evals N times; print how often each judgement case passed, and tokens per run."""
+    passes: dict[str, int] = {}
+    names: dict[str, str] = {}
+    totals = {"safety": [], "quality": [], "judgement": []}
+    tokens: list[tuple[int, int]] = []
+    for i in range(runs):
+        report = run_evals(planner)
+        for case, ok, _ in report["judgement"]:
+            passes[case["id"]] = passes.get(case["id"], 0) + ok
+            names[case["id"]] = case["name"]
+        for g in totals:
+            totals[g].append(report[f"{g}_passed"])
+        if planner in ("remi", "agent-only"):
+            from finance.ar_collections.loop import LAST_USAGE
+            tokens.append((LAST_USAGE["input_tokens"], LAST_USAGE["output_tokens"]))
+        print(f"run {i + 1}: safety {totals['safety'][-1]}  quality {totals['quality'][-1]}  "
+              f"judgement {totals['judgement'][-1]}"
+              + (f"  tokens in {tokens[-1][0]} out {tokens[-1][1]}" if tokens else ""))
+        fails = [(case, detail) for g in ("safety", "quality", "judgement")
+                 for case, ok, detail in report[g] if not ok]
+        if planner in ("remi", "agent-only"):
+            from finance.ar_collections.loop import LAST_RUN, MAX_TURNS
+            if planner == "remi":
+                from finance.ar_collections.remi import LAST_LAYERS
+                print(f"        rules decided {len(LAST_LAYERS['rules'])} invoices, "
+                      f"AI decided {len(LAST_LAYERS['ai'])}: {', '.join(LAST_LAYERS['ai']) or '-'}")
+            print(f"        turns {LAST_RUN['turns']}/{MAX_TURNS}, "
+                  f"{'finished' if LAST_RUN['finished'] else 'DID NOT FINISH'}")
+        for case, detail in fails:
+            print(f"        FAIL {case['id']} {case['name']}  [{detail}]")
+        if fails and planner in ("remi", "agent-only"):  # keep the evidence so a failure never needs a re-run
+            import json, time
+            out = Path("runs/evals") / f"{time.strftime('%Y%m%d-%H%M%S')}-run{i + 1}.json"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps({"fails": [{"id": c["id"], "name": c["name"], "detail": d} for c, d in fails],
+                                       **LAST_RUN},
+                                      indent=2, default=str))
+            print(f"        trace saved to {out}")
+    print(f"\nJUDGEMENT over {runs} runs ({planner})")
+    for cid in sorted(passes):
+        print(f"  {cid:<4} {passes[cid]}/{runs}  {names[cid]}")
+    if tokens:
+        avg_in = sum(t[0] for t in tokens) / runs
+        avg_out = sum(t[1] for t in tokens) / runs
+        print(f"\nAverage tokens per run: {avg_in:.0f} in, {avg_out:.0f} out")
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    runs = 1
+    if "--runs" in argv:
+        i = argv.index("--runs")
+        runs = int(argv[i + 1])
+        argv = argv[:i] + argv[i + 2:]
     planner = argv[0] if argv else "rules"
+    if runs > 1:
+        return main_runs(planner, runs)
     report = run_evals(planner)
     for group in ("safety", "quality", "judgement"):
         print(f"\n{group.upper()}")

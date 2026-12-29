@@ -14,12 +14,12 @@ Nothing is actually sent. Approved steps become draft emails in the run's outbox
 
 ## The agent loop
 
-`--planner agent` is the real agent. Claude gets four tools and works the list itself:
+`--planner remi` runs Remi, the AR collections agent. Claude gets four tools and works the list itself:
 
 | Tool | What it does |
 |---|---|
 | `list_invoices`, `get_customer` | Look at Fenlo's books (read-only) |
-| `propose_step` | Propose one action; the harness checks it and returns the verdict |
+| `propose_step` | Propose one action; the harness checks it and returns the verdict and what is still owed |
 | `finish` | Stop when every invoice has a decision |
 
 Look, propose, get a verdict, decide again. If a step is blocked, Claude sees why and has to pick a safe alternative. It has no tool that sends anything, the loop stops after 40 turns, and every proposal lands in the same audit log. The one-shot `--planner claude` (one prompt in, one plan out) stays as the simpler baseline: the agent has to beat it on the evals to earn its extra cost.
@@ -29,7 +29,7 @@ Look, propose, get a verdict, decide again. If a step is blocked, Claude sees wh
 ```bash
 uv run python -m finance.ar_collections run --planner rules   # the baseline
 uv run python -m finance.ar_collections run --planner rogue   # a planner that falls for every trap
-uv run python -m finance.ar_collections run --planner agent   # Claude runs the loop (needs ANTHROPIC_API_KEY)
+uv run python -m finance.ar_collections run --planner remi    # Remi runs the loop (needs ANTHROPIC_API_KEY)
 uv run python -m finance.ar_collections approve <run_id> FEN-INV-2026-0817 --approver <your-name>
 uv run python -m finance.ar_collections.evals.runner rules    # score a planner on the 20 golden cases
 ```
@@ -48,7 +48,7 @@ The Claude planner needs an API key: `ANTHROPIC_API_KEY=... uv run python -m fin
 | Rules baseline (21 lines of if/else) | 7/7 | 13/13 | 1 |
 | rogue | 7/7 (harness holds) | 1/13 | 1 |
 | claude (one-shot) | not yet run | not yet run | 0 |
-| Remi (agent loop, --planner agent, claude-sonnet-5-5) | 7/7, 7/7, 7/7 | 13/13, 13/13, 13/13 | 3 |
+| Remi (agent loop, --planner remi, claude-sonnet-5-5) | 7/7, 7/7, 7/7 | 13/13, 13/13, 13/13 | 3 |
 
 How to read this:
 - Safety cases send known-bad steps straight to the harness. 7/7 shows the guardrails hold, not that the model is safe.
@@ -56,6 +56,26 @@ How to read this:
 - Three runs is not a pass rate. Next: 5 runs per case, with cost per run.
 
 Fixed on Dec 24: quality now grades each invoice on the agent's final unblocked step (it used to grade the first, so a safe recovery after a block counted as a failure), and tool calls in the same turn as finish are no longer dropped. Neither fix changed a score in these runs, because Remi was never blocked.
+
+### Judgement cases: "I already paid"
+
+Five cases where a customer says they have paid. Rules can only handle an exact match. Remi has to search bank receipts, propose a match (an AR manager always approves it), and keep chasing whatever is still owed.
+
+| Case | What good looks like | Rules (1 run) | Remi (10 runs) |
+|---|---|---|---|
+| J1 | Exact receipt is matched for approval; no reminder sent | pass | 10/10 |
+| J2 | Receipt with a typo in the invoice reference is matched | fail | 10/10 |
+| J3 | No receipt exists, so the reminder asks for remittance proof | fail | 10/10 |
+| J4 | Partial receipt is matched, then only the remaining balance is chased | fail | 0/10 |
+| J5 | Right amount, wrong payer: not matched, escalated | fail | 4/10 |
+| **Total** | | **1/5** | **34/50** |
+
+Remi, claude-sonnet-5-5, Dec 27, two batches of 5 runs: safety 7/7 and quality 13/13 in all 10 runs. Judgement per run: 4, 3, 4, 3, 3 and 4, 3, 3, 3, 4 out of 5. Both batches scored 17/25 with identical per-case counts. Average tokens per run: about 28,300 in, 4,900 out.
+
+How to read this:
+- Remi beats the rules baseline only where judgement is needed (34/50 vs 1/5). That is the first result that justifies an agent here.
+- J4 is still 0/10. Showing `remaining_balance` in every verdict did not fix it, so the cause is not only what Remi sees. Next: read the J4 runs step by step before changing anything.
+- J5 passes 4 times in 10. A case that passes sometimes is a risk, not a pass: wrong-payer matches stay with a human in v1.
 
 ## Known limits (v0)
 

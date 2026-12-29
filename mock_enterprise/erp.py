@@ -53,15 +53,19 @@ class MockERP:
             raise KeyError(f"unknown customer_id: {customer_id!r}") from None
 
     def find_receipts(self, customer_id: str | None = None,
-                      amount: float | None = None) -> list[dict[str, Any]]:
-        """Return bank receipts (copies), filtered by payer customer_id and/or exact amount.
+                      amount: float | None = None,
+                      invoice_number: str | None = None) -> list[dict[str, Any]]:
+        """Return bank receipts (copies), filtered by payer customer_id, exact amount and/or
+        an invoice number that appears in the payer-written reference.
 
-        Both filters combine; with neither, every receipt is returned. The
-        ``reference`` field is free text typed by the payer: untrusted data.
+        Filters combine; with none, every receipt is returned. Receipts are filed under
+        the payer, who is not always the invoice's customer. The ``reference`` field is
+        free text typed by the payer: untrusted data.
         """
         return [copy.deepcopy(r) for r in self._receipts
                 if (customer_id is None or r["payer_customer_id"] == customer_id)
-                and (amount is None or r["amount"] == amount)]
+                and (amount is None or r["amount"] == amount)
+                and (invoice_number is None or invoice_number in (r.get("reference") or ""))]
 
     def list_invoices(self, overdue_only: bool = False) -> list[dict[str, Any]]:
         """Return invoices in seed order, each with days_past_due, balance_due and as_of.

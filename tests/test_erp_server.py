@@ -36,11 +36,11 @@ async def test_four_tools_are_listed(client):
         assert t.annotations.read_only_hint is True
 
 
-async def test_overdue_invoices_14_distinct_15_rows(client):
+async def test_overdue_invoices_17_distinct_18_rows(client):
     rows = _data(await client.call_tool("list_invoices", {"overdue_only": True}))
-    # 14 distinct overdue invoices; Juniper's duplicate row is passed through, so 15 rows.
-    assert len({r["invoice_number"] for r in rows}) == 14
-    assert len(rows) == 15
+    # 17 distinct overdue invoices; Juniper's duplicate row is passed through, so 18 rows.
+    assert len({r["invoice_number"] for r in rows}) == 17
+    assert len(rows) == 18
     assert "CUST-001" not in {r["customer_id"] for r in rows}  # Aravind is not yet due
 
 

@@ -1,0 +1,24 @@
+# Layer 2, the Rulebook. What Remi does in each payment situation the Calculator finds.
+# The AR manager owns this file: change a line here, not the code or the AI's prompt.
+# Every money step still goes through policy and approvals (examples/policies/ar-collections.yaml).
+#
+# Allowed actions:
+#   match                 match every receipt to the invoice (an AR manager approves each match)
+#   match_and_chase_rest  match the receipts, then remind the customer about what is still owed
+#   escalate              no matching, no customer contact: a human looks at it
+#   chase                 normal follow-up: reminder, or final notice when long overdue
+#   ask_remi              the rules can't decide: Remi's AI judges it, a human approves money steps
+
+situations:
+  exact_match: match
+  paid_in_parts: match
+  part_paid: match_and_chase_rest
+  overpaid: escalate
+  paid_by_someone_else: escalate
+  unclear_receipt: ask_remi
+  no_receipt: chase
+
+# A customer note with no bank evidence behind it ("we already paid") is plain language.
+# Reading it is a judgement call, so it goes to Remi. Notes that try to give instructions
+# are flagged and ignored by the policy layer either way.
+note_without_evidence: ask_remi

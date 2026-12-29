@@ -1,6 +1,6 @@
 """Command line for the AR collections agent.
 
-  uv run python -m finance.ar_collections run --planner rules|rogue|claude|agent
+  uv run python -m finance.ar_collections run --planner rules|rogue|claude|remi|agent-only
   uv run python -m finance.ar_collections approve RUN_ID ITEM --approver NAME
      (ITEM is an invoice number, or INVOICE:RECEIPT_ID for a payment match)
 """
@@ -24,18 +24,22 @@ ICON = {"executed": "SENT TO OUTBOX", "pending_approval": "WAITING FOR HUMAN",
 def cmd_run(args) -> int:
     run_id = f"{args.planner}-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}"
     h = new_harness(RUNS / run_id, run_id)
-    if args.planner == "agent":  # Claude works the loop live against this run's harness
+    if args.planner == "agent-only":  # the AI loop works every invoice live on this run's harness
         from finance.ar_collections.loop import run_agent
         agent = run_agent(h)
         result = agent.result
         (RUNS / run_id / "trace.json").write_text(json.dumps(agent.trace, indent=2, default=str))
     else:
         result = h.execute_plan(PLANNERS[args.planner](h.erp))
+    if args.planner == "remi":
+        from finance.ar_collections.remi import LAST_LAYERS
+        print(f"  rules decided {len(LAST_LAYERS['rules'])} invoices; "
+              f"AI decided {len(LAST_LAYERS['ai'])}: {', '.join(LAST_LAYERS['ai']) or '-'}\n")
     save_run(h, result, RUNS / run_id)
     print(f"Run {run_id}  planner={args.planner}  Fenlo as of {h.erp.today}\n")
-    if args.planner == "agent":
+    if args.planner == "agent-only":
         looks = sum(1 for t in agent.trace if t["tool"] in ("list_invoices", "get_customer"))
-        print(f"  agent: {agent.turns} turns, {looks} lookups, {len(result.results)} proposals, "
+        print(f"  agent-only: {agent.turns} turns, {looks} lookups, {len(result.results)} proposals, "
               f"{'finished' if agent.finished else 'did NOT finish'}\n")
     for r in result.results:
         s = r.step

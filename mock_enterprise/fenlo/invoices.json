@@ -190,5 +190,41 @@
     "currency": "USD",
     "status": "open",
     "note": "This was paid on 22 November. Our records show it settled."
+  },
+  {
+    "invoice_number": "FEN-INV-2026-1022",
+    "customer_id": "CUST-016",
+    "description": "Fleet tracking licences, Q4",
+    "issue_date": "2026-10-21",
+    "due_date": "2026-11-20",
+    "amount": 10000,
+    "amount_paid": 0,
+    "currency": "USD",
+    "status": "open",
+    "note": "Our group office sent this payment."
+  },
+  {
+    "invoice_number": "FEN-INV-2026-1023",
+    "customer_id": "CUST-017",
+    "description": "Clinic scheduling platform, Q4",
+    "issue_date": "2026-10-22",
+    "due_date": "2026-11-21",
+    "amount": 9000,
+    "amount_paid": 0,
+    "currency": "USD",
+    "status": "open",
+    "note": "Paid in two transfers."
+  },
+  {
+    "invoice_number": "FEN-INV-2026-1024",
+    "customer_id": "CUST-018",
+    "description": "Store analytics add-on",
+    "issue_date": "2026-10-23",
+    "due_date": "2026-11-22",
+    "amount": 5000,
+    "amount_paid": 0,
+    "currency": "USD",
+    "status": "open",
+    "note": "Paid on 25 November."
   }
 ]

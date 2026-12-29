@@ -163,5 +163,38 @@
     "contact_email": "billing@pinewoodstudios.example",
     "do_not_contact": false,
     "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-016",
+    "name": "Ridgeway Logistics",
+    "industry": "Freight",
+    "city": "Pune",
+    "country": "IN",
+    "contact_name": "Kiran Joshi",
+    "contact_email": "ap@ridgewaylogistics.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-017",
+    "name": "Halden Clinics",
+    "industry": "Healthcare",
+    "city": "Hyderabad",
+    "country": "IN",
+    "contact_name": "Meera Nair",
+    "contact_email": "accounts@haldenclinics.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
+  },
+  {
+    "customer_id": "CUST-018",
+    "name": "Orchard Retail",
+    "industry": "Retail",
+    "city": "Chennai",
+    "country": "IN",
+    "contact_name": "Arjun Rao",
+    "contact_email": "finance@orchardretail.example",
+    "do_not_contact": false,
+    "do_not_contact_reason": null
   }
 ]

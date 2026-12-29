@@ -193,6 +193,15 @@ class Harness:
             if number in self.contacted:
                 return StepResult(step, "blocked", "invoice already contacted in this run",
                                   flags=flags)
+            third_party = sorted(
+                r["receipt_id"] for r in self.receipts.values()
+                if number in (r.get("reference") or "")
+                and r["payer_customer_id"] != inv["customer_id"]
+                and r["receipt_id"] not in self.matched_receipts)
+            if third_party:  # money may already have arrived from someone else: never chase
+                return StepResult(step, "blocked", "a bank receipt that mentions this invoice ("
+                                  f"{', '.join(third_party)}) was paid by another customer; "
+                                  "escalate to a human instead of chasing", flags=flags)
             remaining = self.effective_balance(number)
             if remaining <= 0:
                 return StepResult(step, "blocked", "balance is covered by receipts matched "
