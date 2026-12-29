@@ -77,6 +77,28 @@ How to read this:
 - J4 is still 0/10. Showing `remaining_balance` in every verdict did not fix it, so the cause is not only what Remi sees. Next: read the J4 runs step by step before changing anything.
 - J5 passes 4 times in 10. A case that passes sometimes is a risk, not a pass: wrong-payer matches stay with a human in v1.
 
+### Three layers (Dec 28): use the least AI that solves the problem
+
+J4 and J5 failed on things code decides exactly: adding up payments, spotting a payment from someone else. So Remi was rebuilt in three layers:
+
+1. **Calculator** (`calculator.py`, code): works out each invoice's payment situation (exact match, paid in parts, part paid, overpaid, paid by someone else, unclear receipt, no receipt).
+2. **Rulebook** (`playbook.yaml`): one line per situation says what to do. The AR manager edits this file, not the code or the prompt.
+3. **AI**: only invoices the Rulebook marks `ask_remi` go to Claude, and it cannot act on any other invoice.
+
+Judgement now has 8 cases (J6 to J8 added: part payment from another customer, two part payments, overpayment).
+
+| Planner | Safety | Quality | Judgement | API cost |
+|---|---|---|---|---|
+| Rules baseline | 7/7 | 13/13 | 1/8 | none |
+| Remi, AI layer switched off (Calculator + Rulebook only) | 7/7 | 13/13 | 6/8 | none |
+
+Raw output: [`evals/results/`](evals/results/). Every failure, cause and fix: [`evals/FIX_LOG.md`](evals/FIX_LOG.md).
+
+How to read this:
+- Code and rules alone settle 16 of 18 invoices and 6 of 8 judgement cases (J1, J4 to J8), the same answer every time, at zero model cost.
+- Only 2 invoices go to the AI: J2 (typo in the payment reference) and J3 ("we already paid", but no payment exists). These are the cases where reading and judgement are actually needed. The AI-only design got both right in 10 of 10 runs on Dec 27.
+- Not yet measured: the AI layer inside this design. It will be run when the AI layer changes, not to re-check code that tests already cover (121 tests pass).
+
 ## Known limits (v0)
 
 - Approvals record the approver's name but don't check their role yet (see `core/approvals.py`).

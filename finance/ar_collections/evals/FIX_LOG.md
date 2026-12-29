@@ -47,7 +47,7 @@ Every eval failure we chase gets an entry: what failed, what Remi actually did, 
   - Hard guardrails (not due, do-not-contact, disputed) and the policy gate, approvals and audit log are unchanged and apply to every layer.
   - The previous AI-only design is kept as `--planner agent-only` for comparison.
 - **Tests:** 121 pass. With the AI doing nothing at all, layers 1 and 2 alone get J1 and J4–J8 right; with correct AI answers on J2 and J3, every case passes (7/7, 13/13, 8/8).
-- **Result:** to be filled from one 5-run batch each of `remi` and `agent-only`.
+- **Result (Dec 29, free run with the AI layer switched off, `results/2026-12-29-remi-ai-off.txt`):** safety 7/7, quality 13/13, judgement 6/8 (J1, J4 to J8); 16 of 18 invoices decided by rules. Rules baseline on the same cases: 1/8. The planned 5-run batches of `remi` and `agent-only` were dropped (his call): repeating paid runs adds no new evidence; the AI layer is measured when it changes.
 
 ## 2026-12-27 · Quality slipped after the J4 fix (watching)
 
