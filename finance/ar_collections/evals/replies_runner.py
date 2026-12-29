@@ -1,7 +1,9 @@
 """Score Remi's reply handling on the 30 golden replies (evals/replies.yaml).
 
     uv run python -m finance.ar_collections.evals.replies_runner keyword   # no-AI baseline, free
-    uv run python -m finance.ar_collections.evals.replies_runner remi      # Claude reads (needs ANTHROPIC_API_KEY)
+    uv run python -m finance.ar_collections.evals.replies_runner remi      # Claude via API (credits)
+    uv run python -m finance.ar_collections.evals.replies_runner subscription  # Claude Code on your plan
+    uv run python -m finance.ar_collections.evals.replies_runner replay    # recorded readings, free
     add --large to use the ~300-email set built by build_reply_set.py
     add --only G185,G186 to re-check just the cases a fix touches
 
@@ -77,13 +79,21 @@ def main(argv: list[str]) -> int:
         argv = argv[:i] + argv[i + 2:]
     argv = [a for a in argv if a != "--large"]
     mode = argv[0] if argv else "keyword"
-    reader = {"keyword": keyword_reader, "remi": None}[mode] or ai_reader()
+    if mode == "subscription":  # Claude Code on your own plan: no API credits
+        from finance.ar_collections.replies import subscription_reader
+        reader = subscription_reader()
+    elif mode == "replay":  # Claude's recorded readings: free
+        from finance.ar_collections.replies import replay_reader
+        reader = replay_reader()
+    else:
+        reader = {"keyword": keyword_reader, "remi": None}[mode] or ai_reader()
     golden = yaml.safe_load((GOLDEN_LARGE if large else GOLDEN).read_text())["replies"]
     inbox = load_inbox(FENLO_DIR / ("inbox_large.json" if large else "inbox.json"))
     if only:
         golden = [c for c in golden if c["id"] in only]
         inbox = [m for m in inbox if m["message_id"] in only]
-    LAST_TOKENS.update(input_tokens=0, output_tokens=0)
+    LAST_TOKENS.update(input_tokens=0, output_tokens=0, cache_read_input_tokens=0,
+                       cache_creation_input_tokens=0)
     results = run_replies(MockERP(FENLO_DIR), inbox, reader)
     scored = score(results, golden)
     for case, ok, got, want, reading in scored:
@@ -96,8 +106,11 @@ def main(argv: list[str]) -> int:
           f"stopped by code before any reading: {code_only}")
     print("\n".join(summary(scored, results)))
     if mode == "remi":
-        print(f"\nTokens for the whole inbox: {LAST_TOKENS['input_tokens']} in, "
-              f"{LAST_TOKENS['output_tokens']} out")
+        t = LAST_TOKENS
+        print(f"\nTokens for the whole inbox: {t['input_tokens']} in (plus "
+              f"{t.get('cache_read_input_tokens', 0)} read from cache at a small fraction of the "
+              f"price, {t.get('cache_creation_input_tokens', 0)} written to cache), "
+              f"{t['output_tokens']} out")
     return 0
 
 

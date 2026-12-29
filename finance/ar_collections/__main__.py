@@ -119,6 +119,8 @@ def main(argv=None) -> int:
     a.add_argument("--approver", required=True)
     t = sub.add_parser("today")
     t.add_argument("--ai", action="store_true", help="Claude reads live (needs ANTHROPIC_API_KEY)")
+    t.add_argument("--subscription", action="store_true",
+                   help="Claude Code on your own Claude plan instead of API credits")
     t.add_argument("--no-ai", dest="keyword", action="store_true",
                    help="keyword rules instead of AI, to compare")
     v = sub.add_parser("review")
@@ -128,7 +130,7 @@ def main(argv=None) -> int:
     if args.cmd in ("today", "review"):
         from finance.ar_collections import review
         if args.cmd == "today":
-            mode = review.pick_mode(ai=args.ai, keyword=args.keyword)
+            mode = review.pick_mode(ai=args.ai, keyword=args.keyword, subscription=args.subscription)
             run_dir = review.run_today(RUNS, mode=mode)
             q = review.queue(run_dir)
             print(f"Emails read by: {review.READER_LABEL[mode]}")

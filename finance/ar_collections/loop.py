@@ -193,7 +193,8 @@ def run_agent(h: Harness, call: Call | None = None, model: str | None = None,
                         tokens["in"], tokens["out"])
 
     for turn in range(1, max_turns + 1):
-        resp = call({"model": model, "max_tokens": 4000, "system": SYSTEM,
+        resp = call({"model": model, "max_tokens": 4000,  # same instructions every turn: cached
+                     "system": [{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}],
                      "tools": TOOLS, "messages": messages})
         usage = resp.get("usage") or {}
         tokens["in"] += usage.get("input_tokens", 0)

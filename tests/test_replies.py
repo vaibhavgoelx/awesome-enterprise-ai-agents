@@ -131,3 +131,32 @@ def test_a_past_payment_date_on_says_paid_is_not_treated_as_a_promise():
                               lambda m, i: {"kind": "says_paid", "promise_date": "2026-11-20"},
                               R.load_reply_rules())
     assert [s["action"] for s in steps] == ["match_payment"]
+
+
+def test_the_reader_marks_its_instructions_for_prompt_caching():
+    seen = {}
+
+    def call(payload):
+        seen.update(payload)
+        return {"content": [{"type": "tool_use", "name": "record_reading", "id": "t",
+                             "input": {"kind": "unclear", "summary": "x"}}],
+                "usage": {"input_tokens": 60, "output_tokens": 20, "cache_read_input_tokens": 1400}}
+    R.LAST_TOKENS.update(input_tokens=0, output_tokens=0, cache_read_input_tokens=0)
+    read = R.ai_reader(call=call)
+    inv = MockERP(FENLO_DIR).list_invoices()[1]
+    read({"message_id": "X", "received": "2026-11-30", "subject": "s", "body": "b"}, inv)
+    assert seen["system"][0]["cache_control"] == {"type": "ephemeral"}
+    assert R.LAST_TOKENS["cache_read_input_tokens"] == 1400
+
+
+def test_subscription_reader_uses_claude_code_and_never_the_api_key(tmp_path, monkeypatch):
+    fake = tmp_path / "claude"
+    fake.write_text("#!/bin/sh\nif [ -n \"$ANTHROPIC_API_KEY\" ]; then echo '{\"result\":\"KEY LEAKED\"}'; exit 0; fi\n"
+                    "echo '{\"result\": \"{\\\\\"kind\\\\\": \\\\\"promise_to_pay\\\\\", \\\\\"promise_date\\\\\": \\\\\"2026-12-05\\\\\"}\"}'\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{__import__('os').environ['PATH']}")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-should-not-be-used")
+    read = R.subscription_reader()
+    inv = MockERP(FENLO_DIR).list_invoices()[1]
+    out = read({"message_id": "X", "received": "2026-11-30", "subject": "s", "body": "we pay 5 Dec"}, inv)
+    assert out == {"kind": "promise_to_pay", "promise_date": "2026-12-05"}

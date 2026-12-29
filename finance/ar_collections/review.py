@@ -34,18 +34,21 @@ PORT = 8765
 
 # ---------- building today's queue ----------
 
-def pick_mode(ai: bool = False, keyword: bool = False) -> str:
-    """live: Claude now (API key) · replay: Claude's recorded readings · keyword: no AI at all."""
+def pick_mode(ai: bool = False, keyword: bool = False, subscription: bool = False) -> str:
+    """live: Claude via API · subscription: Claude Code on your plan · replay: recorded
+    readings · keyword: no AI at all."""
     import os
     from finance.ar_collections import replies
     if keyword:
         return "keyword"
+    if subscription:
+        return "subscription"
     if ai or os.environ.get("ANTHROPIC_API_KEY"):
         return "live"
     return "replay" if replies.RECORDING.exists() else "keyword"
 
 
-READER_LABEL = {"live": "Claude (live)", "replay": "Claude (recorded run)",
+READER_LABEL = {"live": "Claude (live)", "subscription": "Claude via Claude Code (your plan)", "replay": "Claude (recorded run)",
                 "keyword": "keyword rules (no AI)"}
 
 
@@ -59,16 +62,18 @@ def run_today(runs: Path, ai: bool = False, mode: str | None = None,
     RECORDING = _r.RECORDING
     mode = mode or ("live" if ai else "keyword")
     record: dict[str, Any] = {}
+    from finance.ar_collections.replies import subscription_reader
     reader = {"live": lambda: recording_reader(ai_reader(), record),
+              "subscription": lambda: recording_reader(subscription_reader(), record),
               "replay": replay_reader, "keyword": lambda: keyword_reader}[mode]()
-    ai = mode == "live"
+    ai = mode == "live"  # payments' AI layer needs the API; on your plan it stays off
     run_id = run_id or f"today-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}"
     run_dir = runs / run_id
     # Replies first: a customer who promised a date, disputed, or was routed to a team must not
     # get a reminder the same morning.
     replies = run_replies(MockERP(FENLO_DIR), load_inbox(), reader,
                           audit_dir=run_dir, run_id=run_id)
-    if mode == "live" and record and save_recording:  # keep Claude's readings so anyone can replay them without a key
+    if mode in ("live", "subscription") and record and save_recording:  # keep Claude's readings so anyone can replay them without a key
         import os
         from finance.ar_collections.loop import DEFAULT_MODEL
         RECORDING.write_text(json.dumps({

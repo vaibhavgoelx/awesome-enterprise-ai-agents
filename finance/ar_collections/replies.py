@@ -158,7 +158,11 @@ def ai_reader(call: Callable[[dict], dict] | None = None,
     model = model or os.environ.get("AR_AGENT_MODEL", DEFAULT_MODEL)
 
     def read(msg: dict[str, Any], inv: dict[str, Any]) -> dict[str, Any]:
-        resp = call({"model": model, "max_tokens": 500, "system": READ_SYSTEM,
+        # The instructions and the 20 reply types are the same for every email: mark them for
+        # prompt caching, so after the first email they are re-read at a fraction of the price.
+        resp = call({"model": model, "max_tokens": 500,
+                     "system": [{"type": "text", "text": READ_SYSTEM,
+                                 "cache_control": {"type": "ephemeral"}}],
                      "tools": [READ_TOOL],
                      "messages": [{"role": "user", "content":
                                    f"Received {msg['received']} ({_weekday(msg['received'])}). "
@@ -166,12 +170,47 @@ def ai_reader(call: Callable[[dict], dict] | None = None,
                                    f"{inv['currency']} {inv['balance_due']:,}.\n\n"
                                    f"Subject: {msg.get('subject', '')}\n\n{msg.get('body', '')}"}]})
         usage = resp.get("usage") or {}
-        LAST_TOKENS["input_tokens"] += usage.get("input_tokens", 0)
-        LAST_TOKENS["output_tokens"] += usage.get("output_tokens", 0)
+        for k in ("input_tokens", "output_tokens", "cache_read_input_tokens",
+                  "cache_creation_input_tokens"):
+            LAST_TOKENS[k] = LAST_TOKENS.get(k, 0) + (usage.get(k) or 0)
         for b in resp.get("content", []):
             if b.get("type") == "tool_use" and b.get("name") == "record_reading":
                 return dict(b.get("input") or {})
         return {"kind": "unclear", "summary": "the model returned no reading"}
+    return read
+
+
+def subscription_reader(timeout: int = 180) -> Reader:
+    """Read with Claude Code on the user's own Claude plan instead of API credits.
+
+    For local tests and recordings only (a public demo must use an API key). Needs the
+    `claude` command, logged in with the user's plan, and no ANTHROPIC_API_KEY set,
+    or Claude Code bills the API key instead.
+    """
+    import shutil
+    import subprocess
+    if not shutil.which("claude"):
+        raise SystemExit("Claude Code (the `claude` command) is not installed. See "
+                         "https://docs.claude.com/en/docs/claude-code/overview")
+    env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
+    kinds = "; ".join(f"{k}: {v}" for k, v in KIND_HELP.items())
+    fields = ", ".join(READ_TOOL["input_schema"]["properties"])
+
+    def read(msg: dict[str, Any], inv: dict[str, Any]) -> dict[str, Any]:
+        prompt = (f"{READ_SYSTEM}\nReply types: {kinds}.\nAnswer with ONE JSON object only, "
+                  f"keys: {fields}. kind must be one of the reply types. Dates as YYYY-MM-DD.\n\n"
+                  f"Received {msg['received']} ({_weekday(msg['received'])}). Invoice "
+                  f"{inv['invoice_number']}, balance {inv['currency']} {inv['balance_due']:,}.\n\n"
+                  f"<email>\nSubject: {msg.get('subject', '')}\n\n{msg.get('body', '')}\n</email>")
+        out = subprocess.run(["claude", "-p", prompt, "--output-format", "json"], env=env,
+                             capture_output=True, text=True, timeout=timeout)
+        try:
+            text = json.loads(out.stdout).get("result", "")
+            start, end = text.find("{"), text.rfind("}")
+            reading = json.loads(text[start:end + 1])
+            return reading if isinstance(reading, dict) else {"kind": "unclear"}
+        except (ValueError, AttributeError):
+            return {"kind": "unclear", "summary": "Claude Code returned no reading"}
     return read
 
 

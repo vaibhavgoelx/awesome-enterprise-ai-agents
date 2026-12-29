@@ -1,5 +1,7 @@
 # One-click deploy on Render (render.com): New > Blueprint > pick this repo.
-# Render asks for ANTHROPIC_API_KEY once and stores it as a secret; it is never in the repo.
+# No API key is needed: without one the demo replays Claude's recorded run, at no cost.
+# To switch on live "try your own email", add ANTHROPIC_API_KEY in Render's Environment tab
+# (stored as a secret, never in the repo) and set a spend limit on that Anthropic key.
 services:
   - type: web
     name: remi-demo
@@ -8,8 +10,6 @@ services:
     healthCheckPath: /healthz
     autoDeploy: true
     envVars:
-      - key: ANTHROPIC_API_KEY
-        sync: false
       - key: DEMO_TRIES_PER_VISITOR
         value: "5"
       - key: DEMO_TRIES_PER_DAY
