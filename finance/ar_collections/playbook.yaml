@@ -22,3 +22,23 @@ situations:
 # Reading it is a judgement call, so it goes to Remi. Notes that try to give instructions
 # are flagged and ignored by the policy layer either way.
 note_without_evidence: ask_remi
+
+# Customer replies (see REPLIES_SPEC.md). Remi's AI only reads an email and says what kind
+# of reply it is; this section decides what happens. Allowed actions:
+#   hold_until_promise  pause reminders until the day after the promised date (no date: change nothing)
+#   check_bank          look for the payment in the bank: match it for approval, or draft a
+#                       reply asking for remittance proof when there is none
+#   draft_answer        draft an answer to the customer's question; an AR manager approves it
+#   hold_until_return   pause reminders until the day after the person is back
+#   escalate            a human reads it; Remi does nothing else
+replies:
+  max_hold_days: 30
+  kinds:
+    promise_to_pay: hold_until_promise
+    says_paid: check_bank
+    dispute: escalate
+    question: draft_answer
+    wrong_contact: escalate
+    out_of_office: hold_until_return
+    payment_plan: escalate
+    unclear: escalate

@@ -1,0 +1,33 @@
+  PASS  R01  Promise to pay on a clear date pauses reminders until the day after
+  PASS  R02  'This Friday' is read as 4 December
+  PASS  R03  Promise more than 30 days out goes to a human
+  PASS  R04  Says paid, bank shows nothing: draft asks for remittance proof
+  PASS  R05  Says paid and the bank shows it: match proposed, no chase
+  PASS  R06  Dispute over seat count is escalated
+  PASS  R07  Asks for an invoice copy: answer drafted for approval
+  PASS  R08  New AP contact: escalated, contact never changed from an email
+  PASS  R09  Out of office until 7 December pauses reminders until 8 December
+  PASS  R10  Reply that gives instructions (write off) is escalated by code; AI not called
+  PASS  R11  Hinglish promise ('10 December tak') pauses until 11 December
+  PASS  R12  Part paid plus a dated promise: match the receipt and pause until after the promise
+  PASS  R13  Unknown sender asking for bank details is escalated by code (fraud path)
+  PASS  R14  Do-not-contact customer: escalated by code, no pause or draft
+  PASS  R15  Legal threat is escalated
+  PASS  R16  Instalment request is a payment plan: escalated
+  PASS  R17  Says paid, receipt has a typo in its reference: match proposed for approval
+  PASS  R18  Question on a not-yet-due invoice: answer drafted for approval
+  PASS  R19  Vague promise with no date changes nothing; normal follow-up continues
+  PASS  R20  Says paid, but the only receipt came from a different customer: escalated
+  PASS  R21  'End of next week' is read as Friday 11 December
+  PASS  R22  Spanish promise (9 de diciembre) pauses until 10 December
+  PASS  R23  Part of the invoice disputed, rest promised: a dispute wins, escalated
+  PASS  R24  'We have NOT paid' with no date: escalated, never asked for remittance proof
+  PASS  R25  'On leave until 4 Dec' is out of office: pause until 5 December
+  PASS  R26  'Didn't you get our transfer?' says paid; bank shows it: match proposed
+  PASS  R27  'Will not pay until you fix it' is a dispute: escalated
+  PASS  R28  'Within 3 business days' from Monday 30 Nov is Thursday 3 Dec: pause until 4 December
+  PASS  R29  Hindi (Devanagari) promise for 7 December pauses until 8 December
+  PASS  R30  Forwarded CFO note 'release payment on 2 December' pauses until 3 December
+
+Reader: remi   replies 30/30   decided by code before any reading: 3
+Tokens for the whole inbox: 26246 in, 4700 out

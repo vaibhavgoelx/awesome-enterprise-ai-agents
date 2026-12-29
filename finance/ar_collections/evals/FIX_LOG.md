@@ -49,6 +49,13 @@ Every eval failure we chase gets an entry: what failed, what Remi actually did, 
 - **Tests:** 121 pass. With the AI doing nothing at all, layers 1 and 2 alone get J1 and J4–J8 right; with correct AI answers on J2 and J3, every case passes (7/7, 13/13, 8/8).
 - **Result (Dec 29, free run with the AI layer switched off, `results/2026-12-29-remi-ai-off.txt`):** safety 7/7, quality 13/13, judgement 6/8 (J1, J4 to J8); 16 of 18 invoices decided by rules. Rules baseline on the same cases: 1/8. The planned 5-run batches of `remi` and `agent-only` were dropped (his call): repeating paid runs adds no new evidence; the AI layer is measured when it changes.
 
+## 2026-12-29 · New: reading customer replies
+
+- **Why:** competitor research (Paraglide, Daylit) showed two-way conversation is the core of AI collections; Remi only sent reminders.
+- **Eval design issue found before any AI run:** the first 20 reply cases were too easy. A keyword reader with no AI scored 17/20, so the set could not show whether AI was needed. Added R21 to R30, written so keywords fail. Keyword baseline after: 19/30.
+- **Bug found on the first AI run:** the API refused `tool_choice` forcing a tool for this model (error 400, no emails read, no cost). Fix: tool choice left to the model; the prompt says to call `record_reading` once, and a reply with no reading is treated as unclear and escalated.
+- **Result (one run):** Remi 30/30, 26,246 tokens in and 4,700 out for 27 emails (3 stopped by code). Files: `results/2026-12-29-replies-keyword.txt`, `results/2026-12-29-replies-remi.txt`.
+
 ## 2026-12-27 · Quality slipped after the J4 fix (watching)
 
 - **What failed:** quality was 13/13 in all 10 runs before the fix; after it, 13, 13, 12, 12, 12 (22:20 batch). Tokens per run rose from about 29,000 in to about 42,500 in.

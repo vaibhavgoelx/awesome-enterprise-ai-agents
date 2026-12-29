@@ -15,6 +15,11 @@ actions:
   match_payment:
     mode: approval
     approver_role: ar_manager
+  hold_followup:        # pause reminders after a customer reply; internal and reversible
+    mode: auto
+  draft_reply:          # any answer to a customer's email waits for a human
+    mode: approval
+    approver_role: ar_manager
   write_off:
     mode: deny
 

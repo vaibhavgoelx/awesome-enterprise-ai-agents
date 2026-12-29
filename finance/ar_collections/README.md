@@ -99,6 +99,31 @@ How to read this:
 - Only 2 invoices go to the AI: J2 (typo in the payment reference) and J3 ("we already paid", but no payment exists). These are the cases where reading and judgement are actually needed. The AI-only design got both right in 10 of 10 runs on Dec 27.
 - Not yet measured: the AI layer inside this design. It will be run when the AI layer changes, not to re-check code that tests already cover (121 tests pass).
 
+## Reading customer replies (Dec 29)
+
+A reminder is only half the job; the reply is where the cash is. Remi now reads replies like "we'll pay on the 5th", "this invoice is wrong" or "didn't you get our transfer?" and proposes the next step. Spec: [`REPLIES_SPEC.md`](REPLIES_SPEC.md).
+
+Same three layers as payments:
+
+1. **Code first:** unknown sender, do-not-contact customer, or an email that tries to give instructions is escalated before any AI sees it.
+2. **AI reads, never acts:** Claude fills in one form per email (kind of reply, promised date, return date). It has no tool that does anything.
+3. **Rulebook decides** (`playbook.yaml`, section `replies`): a dated promise pauses reminders until the day after; "we paid" checks the bank and proposes a match, or drafts a request for remittance proof; disputes, payment plans and contact changes go to a human. Drafts and matches always wait for an AR manager; pauses never run past 30 days.
+
+30 customer emails in `mock_enterprise/fenlo/inbox.json`, each with one right answer in `evals/replies.yaml`. Cases R21 to R30 were written so keywords alone fail: relative dates ("end of next week", "within 3 business days"), Spanish, Hindi and Hinglish, a forwarded CFO note, "we have NOT paid".
+
+| Reader | Correct | Hard cases (R21–R30) | Model cost |
+|---|---|---|---|
+| Keyword rules (no AI) | 19/30 | 2/10 | none |
+| Remi (Claude reads, rules decide) | 30/30 | 10/10 | 26,246 tokens in, 4,700 out for the whole inbox |
+
+One run, claude-sonnet-5-5, Dec 29. Raw output: [`evals/results/`](evals/results/).
+
+How to read this:
+- The keyword reader's 2 hard-case passes are luck: anything it can't read is escalated, which happens to be right for those two disputes.
+- 3 of 30 emails never reached the AI; code stopped them (a write-off instruction, an unknown sender asking for bank details, a do-not-contact customer).
+- With a perfect reader, the Rulebook gets 30/30 (a free test, `tests/test_replies.py`), so every failure from here on is a reading failure, not a rules failure.
+- 30 emails we wrote ourselves is a small, friendly test. Next: messier real-world replies (threads, attachments, mixed intents) before anyone trusts this in a pilot.
+
 ## Known limits (v0)
 
 - Approvals record the approver's name but don't check their role yet (see `core/approvals.py`).
