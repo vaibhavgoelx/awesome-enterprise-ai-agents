@@ -1,0 +1,18 @@
+# One-click deploy on Render (render.com): New > Blueprint > pick this repo.
+# Render asks for ANTHROPIC_API_KEY once and stores it as a secret; it is never in the repo.
+services:
+  - type: web
+    name: remi-demo
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DEMO_TRIES_PER_VISITOR
+        value: "5"
+      - key: DEMO_TRIES_PER_DAY
+        value: "200"
+      - key: DEMO_MAX_CHARS
+        value: "1500"

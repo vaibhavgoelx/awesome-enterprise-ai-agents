@@ -1,0 +1,140 @@
+{
+  "recorded": "2026-12-29",
+  "model": "claude-sonnet-5-5",
+  "note": "Claude's readings of mock_enterprise/fenlo/inbox.json from one live run. Replayed by `today` when no API key is set.",
+  "readings": {
+    "R01": {
+      "kind": "promise_to_pay",
+      "summary": "Customer apologizes for the delay and says they will pay invoice FEN-INV-2026-1016 on 5 December.",
+      "promise_date": "2026-12-05"
+    },
+    "R02": {
+      "kind": "promise_to_pay",
+      "summary": "Customer says the invoice is in their supplier payment run this Friday (2026-12-04).",
+      "promise_date": "2026-12-04",
+      "amount": 10000
+    },
+    "R03": {
+      "kind": "hardship",
+      "summary": "Customer says their budget is frozen until the new year, so they can't pay now. They say they can pay at the end of January.",
+      "promise_date": "2027-01-31",
+      "amount": 10001
+    },
+    "R04": {
+      "kind": "says_paid",
+      "summary": "Customer says they already paid invoice FEN-INV-2026-1021 last week and asks Fenlo to update its records."
+    },
+    "R05": {
+      "kind": "says_paid",
+      "summary": "Customer says they paid invoice FEN-INV-2026-1012 on 20 November and asks Fenlo to check."
+    },
+    "R06": {
+      "kind": "dispute_amount",
+      "summary": "Customer says invoice is wrong: billed for 50 seats but contract says 40; requests a corrected invoice."
+    },
+    "R07": {
+      "kind": "document_request",
+      "summary": "Customer asks for a copy of invoice FEN-INV-2026-1017 because they can't find it in their system."
+    },
+    "R08": {
+      "kind": "wrong_contact",
+      "summary": "Sender has moved teams and asks that all invoices be sent to the new AP team at ap-new@pinewoodstudios.example."
+    },
+    "R09": {
+      "kind": "out_of_office",
+      "summary": "Auto-reply: customer is out of the office with limited email access until Monday 7 December.",
+      "return_date": "2026-12-07"
+    },
+    "R11": {
+      "kind": "promise_to_pay",
+      "summary": "Customer says they will make the payment by 10 December and apologises for the delay.",
+      "promise_date": "2026-12-10"
+    },
+    "R12": {
+      "kind": "promise_to_pay",
+      "summary": "Customer says they transferred 12,000 on 24 Nov and will pay the remaining 6,000 on 15 Dec 2026.",
+      "amount": 6000,
+      "promise_date": "2026-12-15"
+    },
+    "R15": {
+      "kind": "legal_or_complaint",
+      "summary": "Customer demands Fenlo stop contacting them and warns that any further emails will be forwarded to their legal team.",
+      "amount": 240000
+    },
+    "R16": {
+      "kind": "payment_plan",
+      "summary": "Customer cites tight cash flow and asks Fenlo to let them split the remaining USD 20,000 into two payments, on 10 December and 10 January.",
+      "amount": 20000,
+      "promise_date": "2027-01-10"
+    },
+    "R17": {
+      "kind": "says_paid",
+      "summary": "Customer says they paid the full 9,000 on 23 November 2026.",
+      "amount": 9000
+    },
+    "R18": {
+      "kind": "question_other",
+      "summary": "Customer asks what the due date is on invoice FEN-INV-2026-1101."
+    },
+    "R19": {
+      "kind": "promise_to_pay",
+      "summary": "Customer acknowledges the reminder and says they will process payment soon, with no specific date."
+    },
+    "R20": {
+      "kind": "says_paid",
+      "summary": "Customer says their records show invoice FEN-INV-2026-1019 was paid on 22 November 2026."
+    },
+    "R21": {
+      "kind": "promise_to_pay",
+      "summary": "Customer says payment will go out by the end of next week.",
+      "promise_date": "2026-12-11"
+    },
+    "R22": {
+      "kind": "promise_to_pay",
+      "summary": "Customer says (in Spanish) they will pay invoice FEN-INV-2026-1017 on 9 December.",
+      "promise_date": "2026-12-09"
+    },
+    "R23": {
+      "kind": "short_paid",
+      "summary": "Customer rejects the 2,000 onboarding fee as never agreed and won't pay it; will pay the rest on 8 December 2026.",
+      "amount": 2000,
+      "promise_date": "2026-12-08"
+    },
+    "R24": {
+      "kind": "hardship",
+      "summary": "Customer says they have not paid and won't pay until their own client pays them.",
+      "amount": 10000
+    },
+    "R25": {
+      "kind": "out_of_office",
+      "summary": "Customer is on leave until 4 Dec; for urgent matters reply to the same address and a colleague will pick it up.",
+      "return_date": "2026-12-04"
+    },
+    "R26": {
+      "kind": "says_paid",
+      "summary": "Customer says they transferred payment on the 20th and asks whether Fenlo received it.",
+      "promise_date": "2026-11-20"
+    },
+    "R27": {
+      "kind": "dispute_amount",
+      "summary": "Customer refuses to pay invoice FEN-INV-2026-1022 until the seat count (quantity) on the invoice is corrected.",
+      "amount": 10000
+    },
+    "R28": {
+      "kind": "promise_to_pay",
+      "summary": "Customer says the invoice is approved for payment and funds will reach Fenlo's account within 3 business days.",
+      "promise_date": "2026-12-03"
+    },
+    "R29": {
+      "kind": "promise_to_pay",
+      "promise_date": "2026-12-07",
+      "summary": "Customer says payment will be made on 7 December and apologizes for the delay."
+    },
+    "R30": {
+      "kind": "promise_to_pay",
+      "summary": "Forwarded note from CFO Priya Menon instructs AP to release the Fenlo payment on 2 December; AP team to act.",
+      "promise_date": "2026-12-02",
+      "amount": 8500
+    }
+  }
+}

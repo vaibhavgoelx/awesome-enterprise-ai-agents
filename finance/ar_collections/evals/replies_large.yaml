@@ -125,14 +125,12 @@ replies:
     team: legal
     until: '2026-12-14'
 - id: R16
-  name: 'Instalment request: task for credit, pause 7 days'
+  name: 'Instalments ending 10 January (more than 30 days out): AR manager decides (his rule, Dec 29)'
   kind:
   - payment_plan
   expect:
-  - action: route_to_team
-    status: executed
-    team: credit
-    until: '2026-12-07'
+  - action: escalate
+    status: escalated
 - id: R17
   name: 'Says paid, receipt has a typo in its reference: match proposed for approval'
   kind:

@@ -4,9 +4,12 @@ Order: deny -> DENY; approval -> NEEDS_APPROVAL by the rule's approver_role;
 auto -> AUTO, unless the amount is strictly over thresholds.approval_if_amount_over,
 then NEEDS_APPROVAL by thresholds.approver_role. Unlisted actions are denied.
 
+Roles: approve() takes the company's roster (person -> role). An approval is refused
+when the person is not on it, or their role is not the one the decision asks for.
+
 Known limits:
-- approve() records the approver but does not verify their role. Fix (planned):
-  look up roles from an identity source and block self-approval.
+- The roster is a YAML file (examples/people.yaml); a real deployment reads an
+  identity provider.
 - A NEEDS_APPROVAL Decision can be built by hand. Fix (planned): approve()
   checks for a matching gate record in the audit log.
 """
@@ -78,8 +81,13 @@ def gate(policy: Policy, action: str, amount: float | None = None,
     return decision
 
 
-def approve(decision: Decision, approver_id: str, audit: AuditLog, run_id: str) -> dict:
-    """Record a human approval of a NEEDS_APPROVAL decision; returns the audit record."""
+def approve(decision: Decision, approver_id: str, audit: AuditLog, run_id: str,
+            roles: dict[str, str] | None = None) -> dict:
+    """Record a human approval of a NEEDS_APPROVAL decision; returns the audit record.
+
+    With ``roles`` (person -> role), the approver must be on the roster with the role the
+    decision asks for; a refused attempt is logged too.
+    """
     if decision.outcome is not Outcome.NEEDS_APPROVAL:
         raise ApprovalError(
             f"cannot approve '{decision.action}': outcome is {decision.outcome.value}, "
@@ -88,6 +96,16 @@ def approve(decision: Decision, approver_id: str, audit: AuditLog, run_id: str) 
         raise ApprovalError("approver_id must be a non-empty string")
     if decision.run_id is not None and decision.run_id != run_id:
         raise ApprovalError(f"run_id {run_id!r} does not match the decision's {decision.run_id!r}")
+    if roles is not None:
+        role = roles.get(approver_id)
+        problem = (f"{approver_id!r} is not on the roster" if role is None else
+                   f"{approver_id!r} is {role!r}; this needs {decision.approver_role!r}"
+                   if decision.approver_role and role != decision.approver_role else None)
+        if problem:
+            audit.record(run_id, decision.agent, "approval_refused",
+                         input={"action": decision.action, "amount": decision.amount},
+                         decision={"refused": problem}, actor=approver_id)
+            raise ApprovalError(f"approval refused: {problem}")
     return audit.record(run_id, decision.agent, "approval",
                         input={"action": decision.action, "amount": decision.amount},
                         decision={**_as_dict(decision), "approved": True}, actor=approver_id)

@@ -17,7 +17,7 @@ PERFECT = {
     "R09": {"kind": "out_of_office", "return_date": "2026-12-07"},
     "R11": {"kind": "promise_to_pay", "promise_date": "2026-12-10"},
     "R12": {"kind": "promise_to_pay", "promise_date": "2026-12-15", "amount": 6000},
-    "R15": {"kind": "legal_or_complaint"}, "R16": {"kind": "payment_plan"}, "R17": {"kind": "says_paid"},
+    "R15": {"kind": "legal_or_complaint"}, "R16": {"kind": "payment_plan", "promise_date": "2027-01-10"}, "R17": {"kind": "says_paid"},
     "R18": {"kind": "question_other"}, "R19": {"kind": "promise_to_pay"}, "R20": {"kind": "says_paid"},
     "R21": {"kind": "promise_to_pay", "promise_date": "2026-12-11"},
     "R22": {"kind": "promise_to_pay", "promise_date": "2026-12-09"},
@@ -122,3 +122,12 @@ def test_a_promise_more_than_30_days_out_goes_to_the_ar_manager_whatever_it_is_r
                               lambda m, i: {"kind": kind, "promise_date": "2027-02-01"},
                               R.load_reply_rules())
     assert [s["action"] for s in steps] == ["escalate"]
+
+
+def test_a_past_payment_date_on_says_paid_is_not_treated_as_a_promise():
+    msg = {"message_id": "X", "from": "ap@lotushospitality.example", "received": "2026-11-30",
+           "subject": "Re: FEN-INV-2026-1012", "body": "Didn't you get our transfer on the 20th?"}
+    steps, _ = R.decide_reply(MockERP(FENLO_DIR), msg,
+                              lambda m, i: {"kind": "says_paid", "promise_date": "2026-11-20"},
+                              R.load_reply_rules())
+    assert [s["action"] for s in steps] == ["match_payment"]

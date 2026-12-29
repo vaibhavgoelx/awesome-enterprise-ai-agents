@@ -108,8 +108,19 @@ class AgentRun:
     output_tokens: int = 0
 
 
+def clean_key(key: str | None) -> str | None:
+    """Drop spaces and invisible characters a copy-paste often adds; refuse anything else odd."""
+    if not key:
+        return None
+    key = "".join(ch for ch in key if not ch.isspace() and ch not in "\u2028\u2029\u200b\ufeff")
+    if not key.isascii() or not key.isprintable():
+        raise SystemExit("ANTHROPIC_API_KEY has characters a key can't contain. Copy it again from "
+                         "console.anthropic.com and paste it into a plain Terminal prompt.")
+    return key
+
+
 def call_anthropic(payload: dict[str, Any]) -> dict[str, Any]:
-    key = os.environ.get("ANTHROPIC_API_KEY")
+    key = clean_key(os.environ.get("ANTHROPIC_API_KEY"))
     if not key:
         raise RuntimeError("set ANTHROPIC_API_KEY to run the agent")
     req = urllib.request.Request(

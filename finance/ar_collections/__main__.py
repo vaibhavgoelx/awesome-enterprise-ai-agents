@@ -3,6 +3,8 @@
   uv run python -m finance.ar_collections run --planner rules|rogue|claude|remi|agent-only
   uv run python -m finance.ar_collections approve RUN_ID ITEM --approver NAME
      (ITEM is an invoice number, or INVOICE:RECEIPT_ID for a payment match)
+  uv run python -m finance.ar_collections today [--no-ai] # today's work: payments + replies, emails read by Claude
+  uv run python -m finance.ar_collections review [RUN_ID] # the AR manager's review screen
 """
 
 from __future__ import annotations
@@ -80,7 +82,12 @@ def cmd_approve(args) -> int:
     if recheck.status != "pending_approval":
         print(f"{args.invoice} did not pass a fresh check: {recheck.status}: {recheck.reason}")
         return 1
-    out = h.approve(args.invoice, args.approver)
+    from core.approvals import ApprovalError
+    try:
+        out = h.approve(args.invoice, args.approver)
+    except ApprovalError as e:  # wrong person or wrong role: nothing changes, the refusal is logged
+        print(str(e))
+        return 1
     if "receipt_id" in out:  # a payment match: no email, a match record
         matches = approved + [out]
         matches_path.write_text(json.dumps(matches, indent=2))
@@ -110,7 +117,32 @@ def main(argv=None) -> int:
     a.add_argument("run_id")
     a.add_argument("invoice")
     a.add_argument("--approver", required=True)
+    t = sub.add_parser("today")
+    t.add_argument("--ai", action="store_true", help="Claude reads live (needs ANTHROPIC_API_KEY)")
+    t.add_argument("--no-ai", dest="keyword", action="store_true",
+                   help="keyword rules instead of AI, to compare")
+    v = sub.add_parser("review")
+    v.add_argument("run_id", nargs="?")
+    v.add_argument("--port", type=int, default=8765)
     args = p.parse_args(argv)
+    if args.cmd in ("today", "review"):
+        from finance.ar_collections import review
+        if args.cmd == "today":
+            mode = review.pick_mode(ai=args.ai, keyword=args.keyword)
+            run_dir = review.run_today(RUNS, mode=mode)
+            q = review.queue(run_dir)
+            print(f"Emails read by: {review.READER_LABEL[mode]}")
+            print(f"Run {run_dir.name}: {len(q['approve'])} waiting for approval, "
+                  f"{len(q['tasks'])} tasks for teams, {len(q['read'])} emails to read, "
+                  f"{len(q['auto'])} done on its own.\nOpen the queue: "
+                  "uv run python -m finance.ar_collections review")
+            return 0
+        run_dir = RUNS / args.run_id if args.run_id else review.latest_run(RUNS)
+        if run_dir is None:
+            print("No run yet. First: uv run python -m finance.ar_collections today")
+            return 1
+        review.serve(run_dir, args.port)
+        return 0
     return cmd_run(args) if args.cmd == "run" else cmd_approve(args)
 
 

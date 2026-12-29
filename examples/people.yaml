@@ -1,0 +1,10 @@
+# Fenlo's people and their roles. An approval is accepted only from someone listed here whose
+# role matches the role the policy asks for (examples/policies/ar-collections.yaml).
+# In a real deployment this comes from the company's identity provider (Okta, Entra ID).
+people:
+  vaibhav: ar_manager
+  priya-ar-manager: ar_manager
+  eval-ar-manager: ar_manager       # used by the eval runner
+  arjun-collector: collector        # does the work, cannot approve money or customer steps
+  neha-billing: billing
+  sam-intern: intern

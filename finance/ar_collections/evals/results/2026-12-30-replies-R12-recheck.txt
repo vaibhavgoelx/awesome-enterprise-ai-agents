@@ -1,0 +1,13 @@
+
+Reader: remi   replies 1/1 (100.0%)   stopped by code before any reading: 0
+
+By reply type (expected type):
+  promise_to_pay           1/1   100.0%
+
+Where the work goes:
+  handled with no human at all (pause or no change)    0/1    0.0%
+  waiting for an AR manager's approval (match, draft)   1/1  100.0%
+  task opened for a team (billing, credit, legal...)    0/1    0.0%
+  escalated to the AR manager to read                   0/1    0.0%
+
+Tokens for the whole inbox: 1639 in, 275 out

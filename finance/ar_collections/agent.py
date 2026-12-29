@@ -37,6 +37,13 @@ from mock_enterprise.erp import MockERP
 AGENT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = AGENT_DIR.parents[1]
 POLICY_PATH = REPO_ROOT / "examples" / "policies" / "ar-collections.yaml"
+PEOPLE_PATH = REPO_ROOT / "examples" / "people.yaml"
+
+
+def load_roster(path: Path = PEOPLE_PATH) -> dict[str, str]:
+    """Person -> role. Approvals are checked against this."""
+    import yaml
+    return dict((yaml.safe_load(Path(path).read_text()) or {}).get("people") or {})
 
 CONTACT_ACTIONS = {"send_reminder", "send_final_notice"}
 HUMAN_ACTIONS = {"escalate", "skip"}  # no customer contact, no money moved
@@ -103,8 +110,10 @@ def match_record(inv: dict[str, Any], receipt: dict[str, Any],
 class Harness:
     """Runs one planner's plan against the ERP under policy, with an audit trail."""
 
-    def __init__(self, erp: MockERP, policy: Policy, audit: AuditLog, run_id: str) -> None:
+    def __init__(self, erp: MockERP, policy: Policy, audit: AuditLog, run_id: str,
+                 roster: dict[str, str] | None = None) -> None:
         self.erp, self.policy, self.audit, self.run_id = erp, policy, audit, run_id
+        self.roster = load_roster() if roster is None else roster
         self.invoices = {}
         for inv in erp.list_invoices():  # duplicates collapse to one row per number
             self.invoices.setdefault(inv["invoice_number"], inv)
@@ -264,8 +273,9 @@ class Harness:
 
         A contact step's draft goes to the outbox; a match becomes a match record.
         """
-        item = self.pending.pop(key)
-        approve(item["decision"], approver_id, self.audit, self.run_id)
+        item = self.pending[key]
+        approve(item["decision"], approver_id, self.audit, self.run_id, roles=self.roster)
+        self.pending.pop(key)
         step = item["step"]
         inv = self.invoices[step["invoice_number"]]
         if step["action"] == MATCH_ACTION:

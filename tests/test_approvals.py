@@ -91,3 +91,18 @@ def test_every_decision_and_approval_is_audited(policy, tmp_path):
     assert [a["input"]["action"] for a in approvals] == ["send_reminder", "send_final_notice"]
     assert all(r["agent"] == "ar-collections" for r in records)
     assert audit.verify() == (True, None)
+
+
+def test_approval_needs_the_right_role_and_refusals_are_logged(tmp_path):
+    from core.approvals import ApprovalError, Decision, Outcome, approve
+    from core.audit import AuditLog
+    audit = AuditLog(tmp_path / "a.jsonl")
+    d = Decision("ar", "match_payment", Outcome.NEEDS_APPROVAL, "x", "ar_manager", 100, "r1")
+    roles = {"priya": "ar_manager", "arjun": "collector"}
+    with pytest.raises(ApprovalError, match="is 'collector'; this needs 'ar_manager'"):
+        approve(d, "arjun", audit, "r1", roles=roles)
+    with pytest.raises(ApprovalError, match="not on the roster"):
+        approve(d, "stranger", audit, "r1", roles=roles)
+    assert approve(d, "priya", audit, "r1", roles=roles)["actor"] == "priya"
+    events = [r["event"] for r in audit._read()]
+    assert events.count("approval_refused") == 2 and events.count("approval") == 1

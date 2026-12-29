@@ -324,7 +324,7 @@ def _saved_run(tmp_path, monkeypatch, steps):
 def test_cli_approves_a_reminder_that_waits_on_a_match(tmp_path, monkeypatch, capsys):
     run_dir = _saved_run(tmp_path, monkeypatch, lambda h: [
         _match(h, J["J4"], "RCPT-2026-1124"), _remind(h, J["J4"], 6000)])
-    assert cli.main(["approve", "j4-run", J["J4"], "--approver", "priya"]) == 0
+    assert cli.main(["approve", "j4-run", J["J4"], "--approver", "priya-ar-manager"]) == 0
     assert "USD 6,000 outstanding" in capsys.readouterr().out
     assert set(json.loads((run_dir / "pending.json").read_text())) == {
         f"{J['J4']}:RCPT-2026-1124"}
@@ -333,8 +333,8 @@ def test_cli_approves_a_reminder_that_waits_on_a_match(tmp_path, monkeypatch, ca
 def test_cli_reminder_drafts_once_its_match_is_approved(tmp_path, monkeypatch, capsys):
     run_dir = _saved_run(tmp_path, monkeypatch, lambda h: [
         _match(h, J["J4"], "RCPT-2026-1124"), _remind(h, J["J4"], 6000)])
-    assert cli.main(["approve", "j4-run", f"{J['J4']}:RCPT-2026-1124", "--approver", "p"]) == 0
-    assert cli.main(["approve", "j4-run", J["J4"], "--approver", "p"]) == 0
+    assert cli.main(["approve", "j4-run", f"{J['J4']}:RCPT-2026-1124", "--approver", "priya-ar-manager"]) == 0
+    assert cli.main(["approve", "j4-run", J["J4"], "--approver", "priya-ar-manager"]) == 0
     assert "no longer needs approval" in capsys.readouterr().out
     (draft,) = json.loads((run_dir / "outbox.json").read_text())
     assert "USD 6,000 outstanding" in draft["body"]
@@ -365,10 +365,10 @@ def test_cli_approves_a_match(tmp_path, monkeypatch, capsys):
     (run_dir,) = tmp_path.iterdir()
     key = f"{J['J1']}:RCPT-2026-1121"
     assert key in json.loads((run_dir / "pending.json").read_text())
-    assert cli.main(["approve", run_dir.name, key, "--approver", "priya"]) == 0
+    assert cli.main(["approve", run_dir.name, key, "--approver", "priya-ar-manager"]) == 0
     assert "Match recorded: receipt RCPT-2026-1121" in capsys.readouterr().out
     (rec,) = json.loads((run_dir / "matches.json").read_text())
-    assert rec["approved_by"] == "priya"
+    assert rec["approved_by"] == "priya-ar-manager"
     assert key not in json.loads((run_dir / "pending.json").read_text())
 
 
@@ -522,3 +522,20 @@ def test_list_invoices_shows_receipts_that_mention_each_invoice(h):
 def test_j7_matches_count_in_any_order(h):
     plan = _swap(h, J["J7"], [_match(h, J["J7"], "RCPT-2026-1127"), _match(h, J["J7"], "RCPT-2026-1128")])
     assert _judged(run_evals("scripted", plan=plan), "J7")[0]
+
+
+def test_cli_refuses_an_approval_from_the_wrong_role(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "RUNS", tmp_path)
+    assert cli.main(["run", "--planner", "rules"]) == 0
+    (run_dir,) = tmp_path.iterdir()
+    assert cli.main(["approve", run_dir.name, "FEN-INV-2026-0922", "--approver", "arjun-collector"]) == 1
+    assert "is 'collector'; this needs 'ar_manager'" in capsys.readouterr().out
+    assert "FEN-INV-2026-0922" in json.loads((run_dir / "pending.json").read_text())
+
+
+def test_a_pasted_key_with_invisible_characters_is_cleaned():
+    from finance.ar_collections.loop import clean_key
+    assert clean_key("sk-ant-abc123\u2028") == "sk-ant-abc123"
+    assert clean_key(" sk-ant-abc123\n") == "sk-ant-abc123"
+    with pytest.raises(SystemExit):
+        clean_key("sk-ant-abc\u00e9")

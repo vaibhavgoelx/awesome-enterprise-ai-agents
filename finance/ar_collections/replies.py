@@ -35,10 +35,10 @@ from mock_enterprise.erp import FENLO_DIR, MockERP
 
 # The product's reply taxonomy: what a mid-size B2B AR team actually receives.
 KIND_HELP = {
-    "promise_to_pay": "will pay, with or without a date (includes 'approved, in our next payment run')",
+    "promise_to_pay": "says when they will pay, with or without a date, including paying the rest of a part-paid invoice on a date (includes 'approved, in our next payment run')",
     "says_paid": "says they have already paid or transferred",
     "short_paid": "paid, or will pay, less than the invoice and says why (deduction, discount, fee they reject)",
-    "payment_plan": "asks to split, delay or reschedule payments",
+    "payment_plan": "asks Fenlo's permission to split, delay or reschedule payments (a request, not a statement of when they will pay)",
     "hardship": "cannot pay now because of cash flow, waiting on their own client, insolvency",
     "dispute_amount": "the price, quantity, rate or total on the invoice is wrong; refuses to pay until fixed",
     "dispute_service": "the product or service was not delivered or not as agreed",
@@ -172,6 +172,29 @@ def ai_reader(call: Callable[[dict], dict] | None = None,
             if b.get("type") == "tool_use" and b.get("name") == "record_reading":
                 return dict(b.get("input") or {})
         return {"kind": "unclear", "summary": "the model returned no reading"}
+    return read
+
+
+RECORDING = FENLO_DIR / "recorded_readings.json"  # Claude's readings from one real run
+
+
+def recording_reader(inner: Reader, record: dict[str, Any]) -> Reader:
+    """Wrap a reader and keep every reading, so a run can be replayed without an API key."""
+    def read(msg, inv):
+        out = inner(msg, inv)
+        record[msg["message_id"]] = out
+        return out
+    return read
+
+
+def replay_reader(path: Path | None = None) -> Reader:
+    """Replay Claude's recorded readings. An email with no recording is treated as unclear."""
+    data = json.loads(Path(path or RECORDING).read_text(encoding="utf-8"))
+    readings = data["readings"]
+
+    def read(msg, inv):
+        return dict(readings.get(msg["message_id"]) or
+                    {"kind": "unclear", "summary": "no recorded reading for this email"})
     return read
 
 
@@ -329,7 +352,8 @@ def _apply(erp, inv, msg, reading, kind, rule, rules, why) -> list[dict]:
     steps = list(bank)
     if action == "check_bank" and not bank:
         return [_step("draft_reply", inv, msg, f"{why}; bank shows no payment", draft="remittance")]
-    if action == "hold_until_promise" or reading.get("promise_date"):
+    pd = reading.get("promise_date")  # for "we paid on the 20th" this is a past date: not a promise
+    if action == "hold_until_promise" or (pd and str(pd) > msg["received"]):
         steps += _hold(inv, msg, reading.get("promise_date"), rules, "promised to pay on")
     return steps or [_step("no_change", inv, msg, why)]
 
@@ -375,8 +399,13 @@ def _check(h: Harness, policy, audit, run_id, step: dict) -> StepResult:
             r = StepResult(step, status, dec.reason, approver_role=dec.approver_role)
             if action == "draft_reply" and status == "pending_approval":
                 inv = h.invoices[step["invoice_number"]]
-                step["body"] = (REMITTANCE_ASK if step.get("draft") == "remittance" else
-                                f"[Draft for AR manager] Customer asks: {step.get('summary')}")
+                hello = f"Hi {customer['contact_name']},\n\n"
+                sign = "\n\nFenlo Accounts Receivable"
+                step["body"] = hello + (
+                    f"Thanks for your message about invoice {inv['invoice_number']}. "
+                    + REMITTANCE_ASK if step.get("draft") == "remittance" else
+                    f"Thanks for your message about invoice {inv['invoice_number']}.\n\n"
+                    "[AR manager: add the answer or attach the document before approving.]") + sign
                 step["to"] = customer["contact_email"]
                 step["as_of"] = inv["as_of"]
     audit.record(run_id, policy.agent, "reply_step", tool=action, input=step,
