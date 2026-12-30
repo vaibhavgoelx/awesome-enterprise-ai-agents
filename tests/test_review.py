@@ -40,6 +40,16 @@ def test_only_an_ar_manager_can_approve_and_refusals_are_logged(run):
     assert "approval_refused" in events and "review_refused" in events
 
 
+def test_every_approval_in_the_log_names_its_item(run):
+    ids = [i["id"] for i in _open(run)]
+    assert {i.split(":")[0] for i in ids} == {"pay", "reply"}  # both approval paths
+    for item_id in ids:
+        assert review.act(run, item_id, "approve", "vaibhav")[0]
+    audit = AuditLog(run / "audit.jsonl")
+    assert [r["input"]["item"] for r in audit._read() if r["event"] == "approval"] == ids
+    assert audit.verify() == (True, None)
+
+
 def test_approving_a_reminder_shows_the_email_in_the_same_card(run):
     item = next(i for i in _open(run) if i["action"] in ("send_reminder", "send_final_notice"))
     assert item["preview"]["subject"]

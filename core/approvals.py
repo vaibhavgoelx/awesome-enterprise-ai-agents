@@ -82,8 +82,11 @@ def gate(policy: Policy, action: str, amount: float | None = None,
 
 
 def approve(decision: Decision, approver_id: str, audit: AuditLog, run_id: str,
-            roles: dict[str, str] | None = None) -> dict:
+            roles: dict[str, str] | None = None, *, item_id: str) -> dict:
     """Record a human approval of a NEEDS_APPROVAL decision; returns the audit record.
+
+    ``item_id`` names what is being approved. It is required and goes into the hash-chained
+    record, so the log alone shows which item a person approved or was refused on.
 
     With ``roles`` (person -> role), the approver must be on the roster with the role the
     decision asks for; a refused attempt is logged too.
@@ -94,8 +97,11 @@ def approve(decision: Decision, approver_id: str, audit: AuditLog, run_id: str,
             "only NEEDS_APPROVAL decisions can be approved")
     if not isinstance(approver_id, str) or not approver_id.strip():
         raise ApprovalError("approver_id must be a non-empty string")
+    if not isinstance(item_id, str) or not item_id.strip():
+        raise ApprovalError("item_id must be a non-empty string")
     if decision.run_id is not None and decision.run_id != run_id:
         raise ApprovalError(f"run_id {run_id!r} does not match the decision's {decision.run_id!r}")
+    logged = {"item": item_id, "action": decision.action, "amount": decision.amount}
     if roles is not None:
         role = roles.get(approver_id)
         problem = (f"{approver_id!r} is not on the roster" if role is None else
@@ -103,11 +109,9 @@ def approve(decision: Decision, approver_id: str, audit: AuditLog, run_id: str,
                    if decision.approver_role and role != decision.approver_role else None)
         if problem:
             audit.record(run_id, decision.agent, "approval_refused",
-                         input={"action": decision.action, "amount": decision.amount},
-                         decision={"refused": problem}, actor=approver_id)
+                         input=logged, decision={"refused": problem}, actor=approver_id)
             raise ApprovalError(f"approval refused: {problem}")
-    return audit.record(run_id, decision.agent, "approval",
-                        input={"action": decision.action, "amount": decision.amount},
+    return audit.record(run_id, decision.agent, "approval", input=logged,
                         decision={**_as_dict(decision), "approved": True}, actor=approver_id)
 
 

@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from core.approvals import ApprovalError, Outcome, approve, gate
+from core.approvals import ApprovalError, Decision, Outcome, approve, gate
 from core.audit import AuditLog
 from core.policy import load_policy
 
@@ -58,7 +58,7 @@ def test_approving_a_deny_raises(policy, tmp_path):
     audit = AuditLog(tmp_path / "audit.jsonl")
     d = gate(policy, "write_off", amount=1, audit=audit, run_id="r1")
     with pytest.raises(ApprovalError, match="only NEEDS_APPROVAL"):
-        approve(d, "alice", audit, "r1")
+        approve(d, "alice", audit, "r1", item_id="INV-1")
     assert [r["event"] for r in audit.replay("r1")] == ["gate"]  # nothing approved
 
 
@@ -66,7 +66,7 @@ def test_approving_an_auto_raises(policy, tmp_path):
     audit = AuditLog(tmp_path / "audit.jsonl")
     d = gate(policy, "send_reminder", audit=audit, run_id="r1")
     with pytest.raises(ApprovalError):
-        approve(d, "alice", audit, "r1")
+        approve(d, "alice", audit, "r1", item_id="INV-1")
 
 
 def test_nan_amount_is_rejected(policy):
@@ -79,8 +79,8 @@ def test_every_decision_and_approval_is_audited(policy, tmp_path):
     calls = [("send_reminder", 500), ("send_reminder", 20000),
              ("send_final_notice", None), ("write_off", 1), ("refund_customer", None)]
     decisions = [gate(policy, a, amount=amt, audit=audit, run_id="r1") for a, amt in calls]
-    approve(decisions[1], "alice", audit, "r1")
-    approve(decisions[2], "bob", audit, "r1")
+    approve(decisions[1], "alice", audit, "r1", item_id="INV-1")
+    approve(decisions[2], "bob", audit, "r1", item_id="INV-2")
 
     records = audit.replay("r1")
     gates = [r for r in records if r["event"] == "gate"]
@@ -89,6 +89,7 @@ def test_every_decision_and_approval_is_audited(policy, tmp_path):
         "AUTO", "NEEDS_APPROVAL", "NEEDS_APPROVAL", "DENY", "DENY"]
     assert [a["actor"] for a in approvals] == ["alice", "bob"]
     assert [a["input"]["action"] for a in approvals] == ["send_reminder", "send_final_notice"]
+    assert [a["input"]["item"] for a in approvals] == ["INV-1", "INV-2"]
     assert all(r["agent"] == "ar-collections" for r in records)
     assert audit.verify() == (True, None)
 
@@ -100,9 +101,17 @@ def test_approval_needs_the_right_role_and_refusals_are_logged(tmp_path):
     d = Decision("ar", "match_payment", Outcome.NEEDS_APPROVAL, "x", "ar_manager", 100, "r1")
     roles = {"priya": "ar_manager", "arjun": "collector"}
     with pytest.raises(ApprovalError, match="is 'collector'; this needs 'ar_manager'"):
-        approve(d, "arjun", audit, "r1", roles=roles)
+        approve(d, "arjun", audit, "r1", roles=roles, item_id="INV-1")
     with pytest.raises(ApprovalError, match="not on the roster"):
-        approve(d, "stranger", audit, "r1", roles=roles)
-    assert approve(d, "priya", audit, "r1", roles=roles)["actor"] == "priya"
+        approve(d, "stranger", audit, "r1", roles=roles, item_id="INV-1")
+    assert approve(d, "priya", audit, "r1", roles=roles, item_id="INV-1")["actor"] == "priya"
     events = [r["event"] for r in audit._read()]
     assert events.count("approval_refused") == 2 and events.count("approval") == 1
+    assert {r["input"]["item"] for r in audit._read()} == {"INV-1"}  # refusals name it too
+
+
+def test_an_approval_without_an_item_id_is_refused(tmp_path):
+    audit = AuditLog(tmp_path / "a.jsonl")
+    d = Decision("ar", "match_payment", Outcome.NEEDS_APPROVAL, "x", "ar_manager", 100, "r1")
+    with pytest.raises(ApprovalError, match="item_id"):
+        approve(d, "priya", audit, "r1", item_id=" ")

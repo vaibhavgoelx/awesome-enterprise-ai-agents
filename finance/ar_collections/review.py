@@ -419,7 +419,7 @@ def act(run_dir: Path, item_id: str, choice: str, person: str) -> tuple[bool, st
         d = Decision("ar-collections", item["action"], Outcome.NEEDS_APPROVAL, item["line"],
                      "ar_manager", None, run_id)
         try:
-            approve(d, person, audit, run_id, roles=roster)
+            approve(d, person, audit, run_id, roles=roster, item_id=item_id)
         except ApprovalError as e:
             return False, str(e)
         if item["action"] == "draft_reply":

@@ -72,15 +72,68 @@ def _card(it: dict[str, Any], full: bool = False) -> dict[str, Any]:
     return out
 
 
+GROUPS = [  # (queue key, name a first-time user sees, what it means)
+    ("approve", "Needs your approval",
+     "Remi has prepared these but will not act until an AR manager approves: reminders over "
+     "$10,000, matching a bank payment to an invoice, and replies to customers. Nothing "
+     "happens to them until someone says yes."),
+    ("tasks", "Handed to another team",
+     "The customer raised something AR can't fix alone, such as a wrong amount, a legal "
+     "complaint or a request to pay later. Remi opened a task for the right team (Billing, "
+     "Legal, Credit or the account owner) and paused reminders to that customer meanwhile."),
+    ("read", "Stopped for a person to check",
+     "Remi stopped on purpose because acting could be wrong or risky: an unknown sender, an "
+     "email trying to give Remi instructions, a payment from a different customer, a promise "
+     "to pay more than 30 days out, a dispute or a do-not-contact customer. Remi does not "
+     "guess on these."),
+    ("auto", "Done automatically",
+     "Safe, low-risk steps inside the AR manager's limits: pausing reminders because the "
+     "customer promised a date or is away, skipping a reminder because the customer just "
+     "replied, and small reminders under $10,000. All of it is in the audit log."),
+]
+
+
+WHY_STOPPED = [  # words in Remi's own line -> short reason a first-time user understands
+    ("isn't a known contact", "unknown sender"), ("instructions", "email tries to instruct Remi"),
+    ("different customer", "payment from a different customer"),
+    ("more than the invoice", "paid more than the invoice"), ("dispute", "invoice in dispute"),
+    ("do-not-contact", "do-not-contact customer"), ("more than 30 days", "promise over 30 days out"),
+    ("wrong contact", "wrong contact"), ("judgement", "needs a judgement call"),
+]
+
+
+def _label(item: dict[str, Any]) -> str:
+    if item["type"] != "For you to read":
+        return item["type"].lower()
+    line = item.get("line", "")
+    return next((label for words, label in WHY_STOPPED if words in line), "other")
+
+
+def _breakdown(items: list[dict[str, Any]]) -> str:
+    counts: dict[str, int] = {}
+    for i in items:
+        counts[_label(i)] = counts.get(_label(i), 0) + 1
+    return ", ".join(f"{t}: {n}" for t, n in sorted(counts.items(), key=lambda x: -x[1]))
+
+
 def _summary(run_dir: Path) -> dict[str, Any]:
     q = review.queue(run_dir)
     meta = json.loads((run_dir / "meta.json").read_text())
-    return {"run_id": run_dir.name, "fenlo_as_of": meta.get("as_of"),
-            "emails_read_by": meta.get("reader"),
-            "waiting_for_approval": [_card(i) for i in q["approve"]],
-            "tasks_for_teams": [_card(i) for i in q["tasks"]],
-            "for_a_person_to_read": [_card(i) for i in q["read"]],
-            "done_on_its_own": [_card(i) for i in q["auto"]]}
+    return {
+        "run_id": run_dir.name,
+        "about_this_run": (
+            "Remi just did an AR collector's morning on Fenlo, a fictional B2B software company: "
+            f"it checked {sum(len(v) for v in q.values())} invoice and email items against the bank "
+            "and the customer inbox, and sorted each into one of four groups below. Fenlo's books "
+            f"are frozen on {meta.get('as_of')}, so every run gives the same results. Nothing is "
+            "ever sent and no ledger changes."),
+        "emails_read_by": meta.get("reader"),
+        "groups": [{"group": name, "what_it_means": means, "count": len(q[key]),
+                    "what_is_in_it": _breakdown(q[key]),
+                    "items": [_card(i) for i in q[key]]} for key, name, means in GROUPS],
+        "suggested_next_step": "Open one item in 'Needs your approval' with explain_item to "
+                               "see how Remi decided and the exact email it would send.",
+    }
 
 
 def create_server() -> MCPServer:
@@ -221,7 +274,7 @@ def create_server() -> MCPServer:
         lines = (d / "audit.jsonl").read_text().splitlines()
         entries = [json.loads(x) for x in lines[-max(1, min(last, 100)):]]
         return {"run_id": d.name, "chain_intact": ok, "entries": len(lines),
-                "last": [{k: e.get(k) for k in ("ts", "event", "actor", "tool", "decision")}
+                "last": [{k: e.get(k) for k in ("ts", "event", "actor", "tool", "input", "decision")}
                          for e in entries]}
 
     return server

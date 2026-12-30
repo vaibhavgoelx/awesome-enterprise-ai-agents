@@ -40,7 +40,11 @@ async def test_tools_listed(client):
 async def test_morning_run_then_role_checked_approval(client):
     run = _data(await client.call_tool("start_morning_run", {}))
     assert run["emails_read_by"] == "Claude (recorded run)"
-    item = run["waiting_for_approval"][0]
+    groups = {g["group"]: g for g in run["groups"]}
+    assert list(groups) == ["Needs your approval", "Handed to another team",
+                            "Stopped for a person to check", "Done automatically"]
+    assert all(g["what_it_means"] and g["count"] == len(g["items"]) for g in groups.values())
+    item = groups["Needs your approval"]["items"][0]
     card = _data(await client.call_tool("explain_item", {"item_id": item["id"]}))
     assert card["how_remi_decided"]
     refused = _data(await client.call_tool("decide_item", {
@@ -53,6 +57,8 @@ async def test_morning_run_then_role_checked_approval(client):
     assert log["chain_intact"] is True
     events = [e["event"] for e in log["last"]]
     assert "approval_refused" in events and "approval" in events
+    assert all(e["input"]["item"] == item["id"] for e in log["last"]
+               if e["event"] in ("approval", "approval_refused"))
 
 
 async def test_email_read_in_session_rulebook_decides(client):

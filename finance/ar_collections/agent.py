@@ -274,7 +274,8 @@ class Harness:
         A contact step's draft goes to the outbox; a match becomes a match record.
         """
         item = self.pending[key]
-        approve(item["decision"], approver_id, self.audit, self.run_id, roles=self.roster)
+        approve(item["decision"], approver_id, self.audit, self.run_id, roles=self.roster,
+                item_id=f"pay:{key}")  # the id the review queue shows
         self.pending.pop(key)
         step = item["step"]
         inv = self.invoices[step["invoice_number"]]

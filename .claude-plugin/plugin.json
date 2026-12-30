@@ -1,7 +1,7 @@
 {
   "name": "remi",
   "displayName": "Remi, AR collections agent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Try Remi, an open-source AR collections agent, on Fenlo (a mock SaaS company): run its morning, approve as an AR manager, give it customer emails to read, and replay the audit log. No API key: Claude in your session does the reading.",
   "author": {
     "name": "Vaibhav Goel",

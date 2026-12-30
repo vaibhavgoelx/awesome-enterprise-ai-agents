@@ -15,7 +15,7 @@ How Remi is built, in one line each (say this once, at the start):
 
 ## Tour
 
-1. Call `start_morning_run`. Summarise the four groups with their counts and name two items waiting for approval.
+1. Call `start_morning_run`. First say in one or two sentences what just happened (use `about_this_run`). Then show the four groups as a table with three columns: **Group**, **What it means** (the `what_it_means` text, shortened to one plain sentence) and **How many** (the count, plus `what_is_in_it`, e.g. "8 (payment match: 5, reply to customer: 2, reminder: 1)"). Never show a group name without its meaning. Then name two items from "Needs your approval" in one line each.
 2. Pick one item waiting for approval and call `explain_item`. Show "how Remi decided" and the exact email that would go out.
 3. Call `list_staff`. Ask the user who they want to act as. Never choose the person yourself. Suggest trying `arjun-collector` first (a collector: the approval is refused and logged), then `vaibhav` or `priya-ar-manager` (AR managers: it goes through). Call `decide_item` with the name the user gives.
 4. Invite the user to write a customer email, in any language. Call `reading_guide`, read the email yourself and fill in the reading honestly (kind, summary, dates). Then call `handle_customer_email`. Show what Remi did and which layer decided. If Remi's code stopped the email before your reading was used, say so: that is the point.
