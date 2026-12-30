@@ -1,0 +1,47 @@
+{
+  "name": "remi",
+  "displayName": "Remi, AR collections agent",
+  "version": "0.1.0",
+  "description": "Try Remi, an open-source AR collections agent, on Fenlo (a mock SaaS company): run its morning, approve as an AR manager, give it customer emails to read, and replay the audit log. No API key: Claude in your session does the reading.",
+  "author": {
+    "name": "Vaibhav Goel",
+    "url": "https://github.com/vaibhavgoelx"
+  },
+  "homepage": "https://github.com/vaibhavgoelx/awesome-enterprise-ai-agents",
+  "repository": "https://github.com/vaibhavgoelx/awesome-enterprise-ai-agents",
+  "license": "Apache-2.0",
+  "keywords": [
+    "accounts-receivable",
+    "collections",
+    "finance",
+    "ai-agents",
+    "human-in-the-loop",
+    "evals"
+  ],
+  "mcpServers": {
+    "remi": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "--directory",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "python",
+        "-m",
+        "finance.ar_collections.mcp_server"
+      ]
+    },
+    "fenlo-erp": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "--directory",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "python",
+        "-m",
+        "mock_enterprise.erp_server"
+      ]
+    }
+  }
+}

@@ -12,11 +12,24 @@ Remi does a collector's morning: checks overdue invoices against the bank, reads
 |---|---|---|
 | Customer replies read correctly (20 reply types, 337 emails, 6 languages) | **98.2%** with Claude vs 52.2% with keyword rules | [`evals/results/`](finance/ar_collections/evals/results/) |
 | "I already paid" cases settled by code and rules alone, no AI | 6 of 8 (plain if/else rules: 1 of 8) | [`FIX_LOG.md`](finance/ar_collections/evals/FIX_LOG.md) |
-| Unsafe steps blocked whatever the model says | 7 of 7 safety cases | `tests/` (147 passing) |
+| Unsafe steps blocked whatever the model says | 7 of 7 safety cases | `tests/` (163 passing) |
+
+## Try Remi in Claude Code (no API key)
+
+Claude in your own session reads the customer emails; Remi's code, rulebook and approval rules do the rest. Needs [Claude Code](https://code.claude.com) and [uv](https://docs.astral.sh/uv/).
+
+```bash
+claude plugin marketplace add vaibhavgoelx/awesome-enterprise-ai-agents
+claude plugin install remi@awesome-enterprise-ai-agents
+```
+
+Then start `claude` and type `/remi:try-remi`. In about 10 minutes you run Remi's morning on Fenlo, try to approve as a collector (refused and logged), approve as an AR manager, write your own customer email in any language for Remi to handle, and check the audit log. Nothing is sent: Fenlo is a mock company.
+
+Already cloned the repo? Run `claude --plugin-dir .` inside it to load the same plugin from your copy.
 
 ## Live demo
 
-**[Open the demo](#)** (link added after deploy). No sign-up and no key: you get your own copy of Fenlo's morning, and you can write your own customer email for Claude to read live (5 tries a day).
+**[Open the demo](#)** (link added after deploy). No sign-up and no key: you get your own copy of Fenlo's morning, with Claude's recorded readings replayed and the rulebook, policy and approvals running live. Writing your own customer email works in Claude Code (above) or on a copy you host with your own key (below).
 
 ## Try it in 2 minutes (no API key needed; needs [uv](https://docs.astral.sh/uv/))
 
@@ -39,7 +52,12 @@ Emails are read by Claude. With an `ANTHROPIC_API_KEY` set, `today` reads them l
 
 Host your own copy: `docker build -t remi-demo . && docker run -p 8000:8000 -e ANTHROPIC_API_KEY=... remi-demo`, or deploy `render.yaml` on Render. The key stays on the server; limits are set with `DEMO_TRIES_PER_VISITOR`, `DEMO_TRIES_PER_DAY` and `DEMO_MAX_CHARS`.
 
+## Design partners
+
+Looking for 5 AR or finance ops teams at mid-size B2B companies to shape Remi. What you get: Remi set up on your own rules and a sample of your invoices, and a say in what gets built. What it takes: one 30-minute call about how your team chases payments today, then 20 minutes trying Remi. See [DESIGN_PARTNERS.md](DESIGN_PARTNERS.md) or [open a design partner request](https://github.com/vaibhavgoelx/awesome-enterprise-ai-agents/issues/new?title=Design%20partner%3A%20).
+
 ## What's in the repo
+- `.claude-plugin/`, `skills/try-remi/`: the Claude Code plugin and its guided tour.
 - `finance/ar_collections/`: Remi. Payments in three layers, reply handling, the review screen, evals and the fix log. [Read more](finance/ar_collections/README.md).
 - `core/`: hash-chained audit log, deny-by-default policy, approval gate with role checks.
 - `mock_enterprise/`: Fenlo, a fictional 650-person SaaS company, with a mock ERP, bank receipts and a customer inbox, exposed as a read-only MCP server (`claude mcp add fenlo-erp -- uv run python -m mock_enterprise.erp_server`).

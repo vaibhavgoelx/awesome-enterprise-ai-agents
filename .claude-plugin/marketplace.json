@@ -1,0 +1,12 @@
+{
+  "name": "awesome-enterprise-ai-agents",
+  "description": "Open-source AI agents for enterprise operations (Finance, HR, IT) by Vaibhav Goel",
+  "owner": {"name": "Vaibhav Goel", "url": "https://github.com/vaibhavgoelx"},
+  "plugins": [
+    {
+      "name": "remi",
+      "source": "./",
+      "description": "Remi, the AR collections agent: try it on a mock company inside Claude Code, no API key"
+    }
+  ]
+}
